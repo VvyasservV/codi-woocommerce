@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class Trama_Etapas {
+class Codiwc_Etapas {
 	const MAX_ETAPAS   = 6;
 	const PLAN_DEFAULT = 'Anticipo:30, Avance:40, Liquidación:30';
 
@@ -94,12 +94,12 @@ class Trama_Etapas {
 	}
 
 	public static function plan_de_producto( $producto ) {
-		if ( ! $producto || 'yes' !== $producto->get_meta( '_trama_por_etapas' ) ) {
+		if ( ! $producto || 'yes' !== $producto->get_meta( '_codiwc_por_etapas' ) ) {
 			return array();
 		}
-		$texto = $producto->get_meta( '_trama_plan' );
+		$texto = $producto->get_meta( '_codiwc_plan' );
 		if ( ! $texto ) {
-			$ajustes = get_option( 'woocommerce_trama_codi_settings', array() );
+			$ajustes = get_option( 'woocommerce_codiwc_settings', array() );
 			$texto   = ! empty( $ajustes['plan_default'] ) ? $ajustes['plan_default'] : self::PLAN_DEFAULT;
 		}
 		return self::parsear( $texto );
@@ -123,29 +123,29 @@ class Trama_Etapas {
 	public static function campos_producto() {
 		echo '<div class="options_group">';
 		woocommerce_wp_checkbox( array(
-			'id'          => '_trama_por_etapas',
-			'label'       => __( 'Cobrar por etapas con CoDi', 'trama-codi' ),
-			'description' => __( 'El cliente paga un anticipo y tú le cobras lo demás conforme avanzas.', 'trama-codi' ),
+			'id'          => '_codiwc_por_etapas',
+			'label'       => __( 'Cobrar por etapas con CoDi', 'codiwc' ),
+			'description' => __( 'El cliente paga un anticipo y tú le cobras lo demás conforme avanzas.', 'codiwc' ),
 		) );
 		woocommerce_wp_text_input( array(
-			'id'          => '_trama_plan',
-			'label'       => __( 'Etapas', 'trama-codi' ),
+			'id'          => '_codiwc_plan',
+			'label'       => __( 'Etapas', 'codiwc' ),
 			'placeholder' => self::PLAN_DEFAULT,
 			'desc_tip'    => true,
-			'description' => __( 'Nombre:porcentaje separados por comas. Deben sumar 100. Vacío usa el plan general.', 'trama-codi' ),
+			'description' => __( 'Nombre:porcentaje separados por comas. Deben sumar 100. Vacío usa el plan general.', 'codiwc' ),
 		) );
 		echo '</div>';
 	}
 
 	public static function guardar_producto( $producto ) {
-		$activo = isset( $_POST['_trama_por_etapas'] ) ? 'yes' : 'no'; // phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce ya verificó el nonce
-		$plan   = isset( $_POST['_trama_plan'] ) ? sanitize_text_field( wp_unslash( $_POST['_trama_plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$activo = isset( $_POST['_codiwc_por_etapas'] ) ? 'yes' : 'no'; // phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce ya verificó el nonce
+		$plan   = isset( $_POST['_codiwc_plan'] ) ? sanitize_text_field( wp_unslash( $_POST['_codiwc_plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $plan && ! self::parsear( $plan ) ) {
-			WC_Admin_Meta_Boxes::add_error( __( 'Trama: el plan de etapas no es válido (los porcentajes deben sumar 100).', 'trama-codi' ) );
+			WC_Admin_Meta_Boxes::add_error( __( 'CoDi: el plan de etapas no es válido (los porcentajes deben sumar 100).', 'codiwc' ) );
 			$plan = '';
 		}
-		$producto->update_meta_data( '_trama_por_etapas', $activo );
-		$producto->update_meta_data( '_trama_plan', $plan );
+		$producto->update_meta_data( '_codiwc_por_etapas', $activo );
+		$producto->update_meta_data( '_codiwc_plan', $plan );
 	}
 
 	public static function aviso_producto() {
@@ -158,6 +158,6 @@ class Trama_Etapas {
 		foreach ( $plan as $e ) {
 			$partes[] = esc_html( $e['nombre'] ) . ' ' . esc_html( rtrim( rtrim( number_format( $e['pct'], 2 ), '0' ), '.' ) ) . '%';
 		}
-		echo '<p class="trama-plan">' . esc_html__( 'Paga por etapas con CoDi:', 'trama-codi' ) . ' ' . implode( ' · ', $partes ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- ya escapado arriba
+		echo '<p class="codiwc-plan">' . esc_html__( 'Paga por etapas con CoDi:', 'codiwc' ) . ' ' . implode( ' · ', $partes ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- ya escapado arriba
 	}
 }

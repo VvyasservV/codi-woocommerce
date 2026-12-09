@@ -1,10 +1,10 @@
-/* Página de pago de Trama: muestra el QR de la etapa actual y consulta hasta que llegue el pago. */
+/* Página de pago con CoDi: muestra el QR de la etapa actual y consulta hasta que llegue el pago. */
 (function () {
 	'use strict';
-	var cfg = window.TramaCoDi;
-	var raiz = document.getElementById('trama-pago');
+	var cfg = window.CodiWC;
+	var raiz = document.getElementById('codiwc-pago');
 	if (!cfg || !raiz) { return; }
-	var $ = function (n) { return raiz.querySelector('[data-trama="' + n + '"]'); };
+	var $ = function (n) { return raiz.querySelector('[data-codiwc="' + n + '"]'); };
 	var t = cfg.textos;
 	var cobroActual = null;
 	var espera = 3000;
@@ -55,7 +55,7 @@
 		if (!etapas || etapas.length < 2) { return; }
 		etapas.forEach(function (e) {
 			var li = document.createElement('li');
-			li.className = 'trama-' + e.estado;
+			li.className = 'codiwc-' + e.estado;
 			li.textContent = e.nombre + ' · ' + pesos(e.monto);
 			lista.appendChild(li);
 		});
@@ -65,8 +65,8 @@
 		pedir(cfg.estadoUrl).then(function (r) {
 			pintarEtapas(r.etapas);
 			if (!r.actual) {
-				raiz.classList.add('trama-listo');
-				$('qr').innerHTML = '<span class="trama-palomita" aria-hidden="true">✓</span>';
+				raiz.classList.add('codiwc-listo');
+				$('qr').innerHTML = '<span class="codiwc-palomita" aria-hidden="true">✓</span>';
 				$('estado').textContent = t.pagado + (r.liquidado ? '' : ' ' + t.siguiente);
 				$('etapa').textContent = '';
 				if (r.liquidado) { setTimeout(function () { window.location.href = r.gracias; }, 2500); }
@@ -94,7 +94,7 @@
 	});
 
 	document.addEventListener('visibilitychange', function () {
-		if (!document.hidden && !raiz.classList.contains('trama-listo')) { clearTimeout(timer); revisar(); }
+		if (!document.hidden && !raiz.classList.contains('codiwc-listo')) { clearTimeout(timer); revisar(); }
 	});
 	revisar();
 }());

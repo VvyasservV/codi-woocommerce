@@ -1,12 +1,12 @@
 <?php
 /**
- * Cliente del backend de Trama en AWS (API Gateway + Lambda).
+ * Cliente del backend en AWS (API Gateway + Lambda).
  * La API key de pey nunca vive en WordPress: solo el token de la tienda.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class Trama_Api {
+class Codiwc_Api {
 	/** @var string */
 	private $base;
 	/** @var string */
@@ -18,8 +18,8 @@ class Trama_Api {
 	}
 
 	public static function desde_ajustes() {
-		$ajustes = get_option( 'woocommerce_trama_codi_settings', array() );
-		return new self( isset( $ajustes['api_url'] ) ? $ajustes['api_url'] : '', get_option( 'trama_codi_token', '' ) );
+		$ajustes = get_option( 'woocommerce_codiwc_settings', array() );
+		return new self( isset( $ajustes['api_url'] ) ? $ajustes['api_url'] : '', get_option( 'codiwc_token', '' ) );
 	}
 
 	public function listo() {
@@ -32,7 +32,7 @@ class Trama_Api {
 	 */
 	public function pedir( $metodo, $ruta, $cuerpo = null, $extra = array() ) {
 		if ( '' === $this->base ) {
-			throw new Exception( __( 'Falta configurar la URL del backend de Trama.', 'trama-codi' ) );
+			throw new Exception( __( 'Falta configurar la URL del backend (AWS).', 'codiwc' ) );
 		}
 		$args = array(
 			'method'  => $metodo,
@@ -49,12 +49,12 @@ class Trama_Api {
 		}
 		$resp = wp_remote_request( $this->base . $ruta, $args );
 		if ( is_wp_error( $resp ) ) {
-			throw new Exception( __( 'No pudimos conectar con el servicio de cobro. Intenta de nuevo.', 'trama-codi' ) );
+			throw new Exception( __( 'No pudimos conectar con el servicio de cobro. Intenta de nuevo.', 'codiwc' ) );
 		}
 		$status = (int) wp_remote_retrieve_response_code( $resp );
 		$datos  = json_decode( wp_remote_retrieve_body( $resp ), true );
 		if ( $status >= 400 ) {
-			$msg = is_array( $datos ) && ! empty( $datos['error'] ) ? $datos['error'] : __( 'El servicio de cobro respondió con un error.', 'trama-codi' );
+			$msg = is_array( $datos ) && ! empty( $datos['error'] ) ? $datos['error'] : __( 'El servicio de cobro respondió con un error.', 'codiwc' );
 			throw new Exception( $msg, $status );
 		}
 		return is_array( $datos ) ? $datos : array();
@@ -66,7 +66,7 @@ class Trama_Api {
 			'pey_api_key'    => $pey_api_key,
 			'webhook_secret' => $webhook_secret,
 			'aviso_url'      => $aviso_url,
-		), $codigo ? array( 'X-Trama-Registro' => $codigo ) : array() );
+		), $codigo ? array( 'X-Codiwc-Registro' => $codigo ) : array() );
 	}
 
 	public function actualizar_tienda( $cambios ) {

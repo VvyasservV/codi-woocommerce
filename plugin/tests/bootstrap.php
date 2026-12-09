@@ -40,7 +40,7 @@ function wp_remote_request( $url, $args ) {
 function wp_remote_retrieve_response_code( $r ) { return $r['code']; }
 function wp_remote_retrieve_body( $r ) { return $r['body']; }
 
-/** Pedido falso con lo que usa Trama_Sync. */
+/** Pedido falso con lo que usa Codiwc_Sync. */
 class WC_Order {
 	public $meta = array(), $notas = array(), $estado = 'pending', $completado = null, $id;
 	public function __construct( $id ) { $this->id = $id; }
@@ -49,17 +49,17 @@ class WC_Order {
 	public function update_meta_data( $k, $v ) { $this->meta[ $k ] = $v; }
 	public function add_order_note( $n ) { $this->notas[] = $n; }
 	public function save() {}
-	public function get_payment_method() { return 'trama_codi'; }
+	public function get_payment_method() { return 'codiwc'; }
 	public function has_status( $s ) { return $this->estado === $s; }
 	public function set_status( $s ) { $this->estado = $s; }
 	public function update_status( $s ) { $this->estado = $s; }
 	public function payment_complete( $tx ) { $this->completado = $tx; $this->estado = 'processing'; }
 }
 
-$base = dirname( __DIR__ ) . '/trama-codi-woocommerce/includes/';
-require $base . 'class-trama-api.php';
-require $base . 'class-trama-etapas.php';
-require $base . 'class-trama-sync.php';
+$base = dirname( __DIR__ ) . '/codi-woocommerce/includes/';
+require $base . 'class-codiwc-api.php';
+require $base . 'class-codiwc-etapas.php';
+require $base . 'class-codiwc-sync.php';
 
 $GLOBALS['fallas'] = 0;
 function revisar( $cond, $que ) {

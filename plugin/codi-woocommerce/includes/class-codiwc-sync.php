@@ -7,8 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class Trama_Sync {
-	const ESTADO = 'wc-trama-etapas';
+class Codiwc_Sync {
+	const ESTADO = 'wc-codi-etapas';
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'registrar_estado' ) );
@@ -16,23 +16,23 @@ class Trama_Sync {
 		add_filter( 'woocommerce_valid_order_statuses_for_payment', array( __CLASS__, 'se_puede_pagar' ), 10, 2 );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'cuenta_como_pagado' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'rutas' ) );
-		add_action( 'wc_ajax_trama_estado', array( __CLASS__, 'ajax_estado' ) );
-		add_action( 'wc_ajax_trama_push', array( __CLASS__, 'ajax_push' ) );
-		add_action( 'trama_codi_revisar', array( __CLASS__, 'revisar_pendientes' ) );
-		if ( ! wp_next_scheduled( 'trama_codi_revisar' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'trama_codi_revisar' );
+		add_action( 'wc_ajax_codiwc_estado', array( __CLASS__, 'ajax_estado' ) );
+		add_action( 'wc_ajax_codiwc_push', array( __CLASS__, 'ajax_push' ) );
+		add_action( 'codiwc_revisar', array( __CLASS__, 'revisar_pendientes' ) );
+		if ( ! wp_next_scheduled( 'codiwc_revisar' ) ) {
+			wp_schedule_event( time() + 300, 'hourly', 'codiwc_revisar' );
 		}
 	}
 
 	public static function registrar_estado() {
 		register_post_status( self::ESTADO, array(
-			'label'                     => _x( 'Pago por etapas', 'Estado del pedido', 'trama-codi' ),
+			'label'                     => _x( 'Pago por etapas', 'Estado del pedido', 'codiwc' ),
 			'public'                    => false,
 			'exclude_from_search'       => false,
 			'show_in_admin_all_list'    => true,
 			'show_in_admin_status_list' => true,
 			/* translators: %s: número de pedidos */
-			'label_count'               => _n_noop( 'Pago por etapas <span class="count">(%s)</span>', 'Pago por etapas <span class="count">(%s)</span>', 'trama-codi' ),
+			'label_count'               => _n_noop( 'Pago por etapas <span class="count">(%s)</span>', 'Pago por etapas <span class="count">(%s)</span>', 'codiwc' ),
 		) );
 	}
 
@@ -41,7 +41,7 @@ class Trama_Sync {
 		foreach ( $estados as $k => $v ) {
 			$nuevos[ $k ] = $v;
 			if ( 'wc-pending' === $k ) {
-				$nuevos[ self::ESTADO ] = _x( 'Pago por etapas', 'Estado del pedido', 'trama-codi' );
+				$nuevos[ self::ESTADO ] = _x( 'Pago por etapas', 'Estado del pedido', 'codiwc' );
 			}
 		}
 		return $nuevos;
@@ -49,18 +49,18 @@ class Trama_Sync {
 
 	/** Un pedido con anticipo pagado sigue pudiendo pagar sus etapas siguientes. */
 	public static function se_puede_pagar( $estados, $order = null ) {
-		$estados[] = 'trama-etapas';
+		$estados[] = 'codi-etapas';
 		return $estados;
 	}
 
 	/** El anticipo ya es dinero recibido: el pedido cuenta como pagado para reportes y descargas. */
 	public static function cuenta_como_pagado( $estados ) {
-		$estados[] = 'trama-etapas';
+		$estados[] = 'codi-etapas';
 		return $estados;
 	}
 
-	public static function es_de_trama( $order ) {
-		return $order && 'trama_codi' === $order->get_payment_method() && $order->get_meta( '_trama_ref' );
+	public static function es_de_codiwc( $order ) {
+		return $order && 'codiwc' === $order->get_payment_method() && $order->get_meta( '_codiwc_ref' );
 	}
 
 	/**
@@ -70,50 +70,50 @@ class Trama_Sync {
 	 * @param array    $pedido Respuesta de GET /v1/pedidos/{ref}.
 	 */
 	public static function aplicar( $order, $pedido ) {
-		$order->update_meta_data( '_trama_estado', $pedido );
-		$avisadas = (array) $order->get_meta( '_trama_pagadas' );
+		$order->update_meta_data( '_codiwc_estado', $pedido );
+		$avisadas = (array) $order->get_meta( '_codiwc_pagadas' );
 		$nuevas   = false;
 		foreach ( (array) $pedido['etapas'] as $e ) {
 			if ( 'pagada' === $e['estado'] && ! in_array( (int) $e['orden'], $avisadas, true ) ) {
 				$avisadas[] = (int) $e['orden'];
 				$nuevas     = true;
 				/* translators: 1: nombre de la etapa, 2: monto */
-				$order->add_order_note( sprintf( __( 'Trama: pago recibido con CoDi. %1$s por $%2$s (confirmado con pey).', 'trama-codi' ), $e['nombre'], $e['monto'] ) );
+				$order->add_order_note( sprintf( __( 'CoDi: pago recibido con CoDi. %1$s por $%2$s (confirmado con pey).', 'codiwc' ), $e['nombre'], $e['monto'] ) );
 			}
 		}
 		foreach ( (array) ( isset( $pedido['por_devolver'] ) ? $pedido['por_devolver'] : array() ) as $d ) {
-			$clave = '_trama_dev_' . md5( $d['transaccion'] );
+			$clave = '_codiwc_dev_' . md5( $d['transaccion'] );
 			if ( ! $order->get_meta( $clave ) ) {
 				$order->update_meta_data( $clave, 1 );
 				/* translators: 1: monto, 2: motivo */
-				$order->add_order_note( sprintf( __( 'Trama: llegó un pago de $%1$s que no se aplicó (%2$s). Hay que devolverlo desde tu banco.', 'trama-codi' ), $d['monto'], $d['motivo'] ) );
+				$order->add_order_note( sprintf( __( 'CoDi: llegó un pago de $%1$s que no se aplicó (%2$s). Hay que devolverlo desde tu banco.', 'codiwc' ), $d['monto'], $d['motivo'] ) );
 			}
 		}
-		$order->update_meta_data( '_trama_pagadas', $avisadas );
+		$order->update_meta_data( '_codiwc_pagadas', $avisadas );
 		$order->save();
 
 		if ( ! $nuevas ) {
 			return;
 		}
 		if ( ! empty( $pedido['liquidado'] ) ) {
-			if ( $order->has_status( 'trama-etapas' ) ) {
+			if ( $order->has_status( 'codi-etapas' ) ) {
 				$order->set_status( 'pending' ); // payment_complete solo avanza desde estados que necesitan pago
 				$order->save();
 			}
-			$order->payment_complete( $order->get_meta( '_trama_ref' ) );
-		} elseif ( ! $order->has_status( 'trama-etapas' ) ) {
-			$order->update_status( 'trama-etapas', __( 'Trama: anticipo recibido, faltan etapas por cobrar.', 'trama-codi' ) );
+			$order->payment_complete( $order->get_meta( '_codiwc_ref' ) );
+		} elseif ( ! $order->has_status( 'codi-etapas' ) ) {
+			$order->update_status( 'codi-etapas', __( 'CoDi: anticipo recibido, faltan etapas por cobrar.', 'codiwc' ) );
 			wc_reduce_stock_levels( $order->get_id() );
 		}
 	}
 
 	/** Consulta el backend y sincroniza. Regresa el pedido del backend o null. */
 	public static function refrescar( $order ) {
-		if ( ! self::es_de_trama( $order ) ) {
+		if ( ! self::es_de_codiwc( $order ) ) {
 			return null;
 		}
 		try {
-			$pedido = Trama_Api::desde_ajustes()->pedido( $order->get_meta( '_trama_ref' ) );
+			$pedido = Codiwc_Api::desde_ajustes()->pedido( $order->get_meta( '_codiwc_ref' ) );
 		} catch ( Exception $e ) {
 			return null;
 		}
@@ -122,7 +122,7 @@ class Trama_Sync {
 	}
 
 	public static function rutas() {
-		register_rest_route( 'trama/v1', '/aviso', array(
+		register_rest_route( 'codiwc/v1', '/aviso', array(
 			'methods'             => 'POST',
 			'permission_callback' => '__return_true', // la seguridad es la firma HMAC de abajo
 			'callback'            => array( __CLASS__, 'recibir_aviso' ),
@@ -130,9 +130,9 @@ class Trama_Sync {
 	}
 
 	public static function recibir_aviso( WP_REST_Request $req ) {
-		$secreto = get_option( 'trama_codi_aviso_secreto', '' );
+		$secreto = get_option( 'codiwc_aviso_secreto', '' );
 		$cuerpo  = $req->get_body();
-		$firma   = (string) $req->get_header( 'x-trama-firma' );
+		$firma   = (string) $req->get_header( 'x-codiwc-firma' );
 		if ( ! $secreto || ! hash_equals( hash_hmac( 'sha256', $cuerpo, $secreto ), $firma ) ) {
 			return new WP_REST_Response( array( 'error' => 'firma inválida' ), 401 );
 		}
@@ -153,8 +153,8 @@ class Trama_Sync {
 		$id    = isset( $_REQUEST['order_id'] ) ? absint( $_REQUEST['order_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification -- autoriza el order_key
 		$clave = isset( $_REQUEST['key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$order = $id ? wc_get_order( $id ) : null;
-		if ( ! $order || ! hash_equals( $order->get_order_key(), $clave ) || ! self::es_de_trama( $order ) ) {
-			wp_send_json( array( 'error' => __( 'Pedido no válido.', 'trama-codi' ) ), 403 );
+		if ( ! $order || ! hash_equals( $order->get_order_key(), $clave ) || ! self::es_de_codiwc( $order ) ) {
+			wp_send_json( array( 'error' => __( 'Pedido no válido.', 'codiwc' ) ), 403 );
 		}
 		return $order;
 	}
@@ -163,7 +163,7 @@ class Trama_Sync {
 		$order  = self::pedido_del_cliente();
 		$pedido = self::refrescar( $order );
 		if ( ! $pedido ) {
-			wp_send_json( array( 'error' => __( 'No pudimos consultar el pago. Reintentando…', 'trama-codi' ) ), 502 );
+			wp_send_json( array( 'error' => __( 'No pudimos consultar el pago. Reintentando…', 'codiwc' ) ), 502 );
 		}
 		$actual = null;
 		foreach ( $pedido['etapas'] as $e ) {
@@ -176,7 +176,7 @@ class Trama_Sync {
 		if ( $actual && ! $cobro ) {
 			// El QR venció o todavía no existe: generamos uno nuevo para la etapa actual
 			try {
-				$cobro = Trama_Api::desde_ajustes()->cobrar( $order->get_meta( '_trama_ref' ) );
+				$cobro = Codiwc_Api::desde_ajustes()->cobrar( $order->get_meta( '_codiwc_ref' ) );
 			} catch ( Exception $e ) {
 				wp_send_json( array( 'error' => $e->getMessage() ), 502 );
 			}
@@ -194,7 +194,7 @@ class Trama_Sync {
 		$order    = self::pedido_del_cliente();
 		$telefono = isset( $_POST['telefono'] ) ? preg_replace( '/\D/', '', wp_unslash( $_POST['telefono'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		try {
-			$cobro = Trama_Api::desde_ajustes()->cobrar( $order->get_meta( '_trama_ref' ), 'push', substr( $telefono, -10 ) );
+			$cobro = Codiwc_Api::desde_ajustes()->cobrar( $order->get_meta( '_codiwc_ref' ), 'push', substr( $telefono, -10 ) );
 		} catch ( Exception $e ) {
 			wp_send_json( array( 'error' => $e->getMessage() ), 400 );
 		}
@@ -204,8 +204,8 @@ class Trama_Sync {
 	/** Respaldo por si no llegó ningún aviso: revisa los pedidos recientes que siguen esperando pago. */
 	public static function revisar_pendientes() {
 		$pedidos = wc_get_orders( array(
-			'payment_method' => 'trama_codi',
-			'status'         => array( 'pending', 'on-hold', 'trama-etapas' ),
+			'payment_method' => 'codiwc',
+			'status'         => array( 'pending', 'on-hold', 'codi-etapas' ),
 			'date_created'   => '>' . ( time() - 30 * DAY_IN_SECONDS ),
 			'limit'          => 50,
 		) );
