@@ -7,8 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from trama_wc.firma import FirmaInvalida, firmar, verificar
-from trama_wc.pey import Pey, PeyError
+from codiwc.firma import FirmaInvalida, firmar, verificar
+from codiwc.pey import Pey, PeyError
 
 from .conftest import SECRETO_WH
 

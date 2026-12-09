@@ -12,9 +12,9 @@ os.environ.setdefault("AWS_REGION", "us-east-1")
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "prueba")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "prueba")
 
-from trama_wc.datos import Datos  # noqa: E402
-from trama_wc.logica import Servicio  # noqa: E402
-from trama_wc.pey import PeyError  # noqa: E402
+from codiwc.datos import Datos  # noqa: E402
+from codiwc.logica import Servicio  # noqa: E402
+from codiwc.pey import PeyError  # noqa: E402
 
 # Secreto de mentiras, nuevo en cada corrida (nada real va en el repo)
 SECRETO_WH = "whsec_" + base64.b64encode(os.urandom(24)).decode()
@@ -68,7 +68,7 @@ class PeyFalso:
         return [t for t in self.transacciones.values() if t["payableId"] == idc]
 
 
-def crear_tabla(nombre="trama-wc"):
+def crear_tabla(nombre="codiwc-wc"):
     ddb = boto3.client("dynamodb")
     ddb.create_table(
         TableName=nombre, BillingMode="PAY_PER_REQUEST",
@@ -109,5 +109,5 @@ def servicio(aws, pey):
 
 @pytest.fixture
 def tienda(servicio):
-    r = servicio.registrar_tienda("Carpintería Nogal", "sk_live_prueba", SECRETO_WH, "https://tienda.mx/wp-json/trama/v1/aviso")
+    r = servicio.registrar_tienda("Carpintería Nogal", "sk_live_prueba", SECRETO_WH, "https://tienda.mx/wp-json/codiwc/v1/aviso")
     return servicio.autenticar(r["token"])

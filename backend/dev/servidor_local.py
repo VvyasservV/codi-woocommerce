@@ -25,10 +25,10 @@ import boto3  # noqa: E402
 from moto import mock_aws  # noqa: E402
 
 from tests.conftest import PeyFalso, crear_tabla  # noqa: E402
-from trama_wc import handlers  # noqa: E402
-from trama_wc.datos import Datos  # noqa: E402
-from trama_wc.firma import firmar  # noqa: E402
-from trama_wc.logica import Servicio  # noqa: E402
+from codiwc import handlers  # noqa: E402
+from codiwc.datos import Datos  # noqa: E402
+from codiwc.firma import firmar  # noqa: E402
+from codiwc.logica import Servicio  # noqa: E402
 
 PUERTO = int(os.environ.get("PUERTO", "8787"))
 
@@ -110,9 +110,9 @@ def main():
                 self._atender("PATCH")
 
             def log_message(self, fmt, *args):
-                sys.stderr.write("[trama-local] " + fmt % args + "\n")
+                sys.stderr.write("[codiwc-local] " + fmt % args + "\n")
 
-        print(f"Backend local de Trama en http://127.0.0.1:{PUERTO}",
+        print(f"Backend local de CoDi para WooCommerce en http://127.0.0.1:{PUERTO}",
               flush=True)
         ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador).serve_forever()
 

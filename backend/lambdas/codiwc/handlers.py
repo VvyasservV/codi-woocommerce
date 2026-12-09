@@ -11,11 +11,11 @@ from decimal import Decimal
 
 from .datos import Conflicto, Datos
 from .firma import FirmaInvalida, verificar
-from .logica import ErrorTrama, Servicio
+from .logica import ErrorCobro, Servicio
 from .pey import BASE_URL, Pey, PeyError
 
 logging.getLogger().setLevel(logging.INFO)
-log = logging.getLogger("trama_wc.handlers")
+log = logging.getLogger("codiwc.handlers")
 
 _servicio: Servicio | None = None
 
@@ -50,9 +50,9 @@ def _cuerpo(event: dict) -> dict:
     try:
         datos = json.loads(_cuerpo_bytes(event) or b"{}")
     except ValueError as exc:
-        raise ErrorTrama("El cuerpo debe ser JSON") from exc
+        raise ErrorCobro("El cuerpo debe ser JSON") from exc
     if not isinstance(datos, dict):
-        raise ErrorTrama("El cuerpo debe ser un objeto JSON")
+        raise ErrorCobro("El cuerpo debe ser un objeto JSON")
     return datos
 
 
@@ -71,7 +71,7 @@ def api(event: dict, _ctx=None) -> dict:
             return _json(200, {"ok": True})
         if ruta == "POST /v1/tiendas":
             codigo = os.environ.get("CODIGO_REGISTRO", "")
-            dado = {k.lower(): v for k, v in (event.get("headers") or {}).items()}.get("x-trama-registro", "")
+            dado = {k.lower(): v for k, v in (event.get("headers") or {}).items()}.get("x-codiwc-registro", "")
             # Si se configuró un código, solo quien lo tenga puede dar de alta tiendas
             if codigo and not hmac.compare_digest(dado.encode(), codigo.encode()):
                 return _json(403, {"error": "Código de registro inválido"})
@@ -96,7 +96,7 @@ def api(event: dict, _ctx=None) -> dict:
         if ruta == "POST /v1/pedidos/{ref}/etapas/{orden}/habilitar":
             return _json(200, s.habilitar_etapa(tienda, params["ref"], int(params["orden"])))
         return _json(404, {"error": "ruta no encontrada"})
-    except ErrorTrama as exc:
+    except ErrorCobro as exc:
         return _json(exc.status, {"error": str(exc)})
     except Conflicto as exc:
         return _json(409, {"error": str(exc)})

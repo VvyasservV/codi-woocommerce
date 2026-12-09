@@ -21,7 +21,7 @@ from .datos import Conflicto, Datos
 from .firma import secreto_valido
 from .pey import Pey, PeyError
 
-log = logging.getLogger("trama_wc.logica")
+log = logging.getLogger("codiwc.logica")
 
 EVENTOS_PAGO = {"codi.qr.payment_received", "codi.pn.payment_received"}
 MAX_ETAPAS = 6
@@ -31,7 +31,7 @@ EXPIRACION_SEG = 15 * 60
 FabricaPey = Callable[[str, str], Pey]  # (api_key, bank_account_id) -> Pey
 
 
-class ErrorTrama(Exception):
+class ErrorCobro(Exception):
     """Error que se le puede mostrar a la tienda o a quien paga."""
 
     def __init__(self, mensaje: str, status: int = 400):
@@ -51,9 +51,9 @@ def dinero(v) -> Decimal:
     try:
         d = Decimal(str(v)).quantize(CENTAVO)
     except Exception as exc:  # noqa: BLE001
-        raise ErrorTrama("Monto inválido") from exc
+        raise ErrorCobro("Monto inválido") from exc
     if not d.is_finite():
-        raise ErrorTrama("Monto inválido")
+        raise ErrorCobro("Monto inválido")
     return d
 
 
@@ -81,11 +81,11 @@ class Servicio:
                          aviso_url: str = "", bank_account_id: str = "") -> dict:
         nombre = (nombre or "").strip()[:120]
         if not nombre or not pey_api_key:
-            raise ErrorTrama("Falta el nombre de la tienda o la API key de pey")
+            raise ErrorCobro("Falta el nombre de la tienda o la API key de pey")
         if webhook_secret and not secreto_valido(webhook_secret):
-            raise ErrorTrama("El secreto del webhook debe ser el whsec_... que te da pey")
+            raise ErrorCobro("El secreto del webhook debe ser el whsec_... que te da pey")
         if aviso_url and not aviso_url.startswith("https://"):
-            raise ErrorTrama("La URL de avisos debe usar https")
+            raise ErrorCobro("La URL de avisos debe usar https")
         tid = secrets.token_hex(8)
         token = f"{tid}.{secrets.token_urlsafe(32)}"
         aviso_secreto = secrets.token_urlsafe(32)
@@ -103,11 +103,11 @@ class Servicio:
 
     def autenticar(self, token: str | None) -> dict:
         if not token or "." not in token:
-            raise ErrorTrama("Falta el token de la tienda", 401)
+            raise ErrorCobro("Falta el token de la tienda", 401)
         tid = token.split(".", 1)[0]
         tienda = self.d.tienda(tid)
         if not tienda or not hmac.compare_digest(tienda["token_hash"], _hash(token)):
-            raise ErrorTrama("Token inválido", 401)
+            raise ErrorCobro("Token inválido", 401)
         return tienda
 
     def actualizar_tienda(self, tienda: dict, cambios: dict) -> dict:
@@ -117,11 +117,11 @@ class Servicio:
             nuevos["pey_key"] = self.d.cifrar(cambios["pey_api_key"], tid)
         if cambios.get("webhook_secret"):
             if not secreto_valido(cambios["webhook_secret"]):
-                raise ErrorTrama("El secreto del webhook debe ser el whsec_... que te da pey")
+                raise ErrorCobro("El secreto del webhook debe ser el whsec_... que te da pey")
             nuevos["webhook_secret"] = self.d.cifrar(cambios["webhook_secret"], tid)
         if "aviso_url" in cambios:
             if cambios["aviso_url"] and not str(cambios["aviso_url"]).startswith("https://"):
-                raise ErrorTrama("La URL de avisos debe usar https")
+                raise ErrorCobro("La URL de avisos debe usar https")
             nuevos["aviso_url"] = cambios["aviso_url"] or ""
         if "bank_account_id" in cambios:
             nuevos["bank_account_id"] = cambios["bank_account_id"] or ""
@@ -142,24 +142,24 @@ class Servicio:
     def crear_pedido(self, tienda: dict, ref: str, total, etapas: list[dict], descripcion: str = "") -> dict:
         ref = str(ref or "").strip()
         if not ref or len(ref) > 64:
-            raise ErrorTrama("Falta la referencia del pedido")
+            raise ErrorCobro("Falta la referencia del pedido")
         total = dinero(total)
         if total <= 0:
-            raise ErrorTrama("El total debe ser mayor a cero")
+            raise ErrorCobro("El total debe ser mayor a cero")
         if not etapas:
             etapas = [{"nombre": "Pago total", "monto": total}]
         if len(etapas) > MAX_ETAPAS:
-            raise ErrorTrama(f"Un pedido lleva de 1 a {MAX_ETAPAS} etapas")
+            raise ErrorCobro(f"Un pedido lleva de 1 a {MAX_ETAPAS} etapas")
         lista = []
         for i, e in enumerate(etapas, start=1):
             nombre, monto = str(e.get("nombre", "")).strip()[:60], dinero(e.get("monto"))
             if not nombre or monto <= 0:
-                raise ErrorTrama("Cada etapa necesita nombre y un monto mayor a cero")
+                raise ErrorCobro("Cada etapa necesita nombre y un monto mayor a cero")
             lista.append({"orden": i, "nombre": nombre, "monto": monto, "pagado": Decimal("0.00"),
                           "estado": "pendiente", "cobro": ""})
         suma = sum((e["monto"] for e in lista), Decimal("0.00"))
         if suma != total:
-            raise ErrorTrama(f"Las etapas suman ${suma:,.2f} y el total es ${total:,.2f}")
+            raise ErrorCobro(f"Las etapas suman ${suma:,.2f} y el total es ${total:,.2f}")
         lista[0]["estado"] = "por_cobrar"
         item = {"tid": tienda["tid"], "ref": ref, "total": total, "descripcion": descripcion.strip()[:120],
                 "etapas": lista, "creado": iso(ahora()), "por_devolver": []}
@@ -169,24 +169,24 @@ class Servicio:
             if existente and existente["total"] == total and [
                     (e["nombre"], e["monto"]) for e in existente["etapas"]] == [(e["nombre"], e["monto"]) for e in lista]:
                 return self.vista_pedido(existente)
-            raise ErrorTrama("Ya existe un pedido con esa referencia y es distinto", 409)
+            raise ErrorCobro("Ya existe un pedido con esa referencia y es distinto", 409)
         return self.vista_pedido(self.d.pedido(tienda["tid"], ref))
 
     def _pedido(self, tienda: dict, ref: str) -> dict:
         p = self.d.pedido(tienda["tid"], str(ref))
         if not p:
-            raise ErrorTrama("Ese pedido no existe", 404)
+            raise ErrorCobro("Ese pedido no existe", 404)
         return p
 
     def habilitar_etapa(self, tienda: dict, ref: str, orden: int) -> dict:
         p = self._pedido(tienda, ref)
         etapa = next((e for e in p["etapas"] if int(e["orden"]) == int(orden)), None)
         if not etapa:
-            raise ErrorTrama("Esa etapa no existe", 404)
+            raise ErrorCobro("Esa etapa no existe", 404)
         if etapa["estado"] != "pendiente":
-            raise ErrorTrama("Esa etapa ya se puede cobrar o ya está pagada", 409)
+            raise ErrorCobro("Esa etapa ya se puede cobrar o ya está pagada", 409)
         if any(e["estado"] != "pagada" for e in p["etapas"] if int(e["orden"]) < int(orden)):
-            raise ErrorTrama("Primero deben estar pagadas las etapas anteriores", 409)
+            raise ErrorCobro("Primero deben estar pagadas las etapas anteriores", 409)
         etapa["estado"] = "por_cobrar"
         self.d.guardar_pedido(p)
         return self.vista_pedido(p)
@@ -232,11 +232,11 @@ class Servicio:
         p = self._pedido(tienda, ref)
         etapa = self._etapa_por_cobrar(p)
         if not etapa:
-            raise ErrorTrama("Este pedido no tiene una etapa por cobrar", 409)
+            raise ErrorCobro("Este pedido no tiene una etapa por cobrar", 409)
         if metodo not in ("qr", "push"):
-            raise ErrorTrama("Método de pago no válido")
+            raise ErrorCobro("Método de pago no válido")
         if metodo == "push" and (not telefono or not telefono.isdigit() or len(telefono) != 10):
-            raise ErrorTrama("El celular debe tener 10 dígitos")
+            raise ErrorCobro("El celular debe tener 10 dígitos")
         if etapa.get("cobro"):
             previo = self.d.cobro(etapa["cobro"])
             if previo and previo["estado"] == "pendiente" and previo["expira"] > iso(ahora()) \
@@ -257,7 +257,7 @@ class Servicio:
                 pey_id, qr_string, qr_image = r["transactionId"], None, None
         except PeyError as exc:
             log.error("pey no creó el cobro: %s (%s) requestId=%s", exc, exc.tipo, exc.request_id)
-            raise ErrorTrama(mensaje_error_pey(exc), 502) from exc
+            raise ErrorCobro(mensaje_error_pey(exc), 502) from exc
 
         cobro = {"cid": secrets.token_hex(10), "tid": tienda["tid"], "ref": p["ref"], "etapa": int(etapa["orden"]),
                  "monto": monto, "metodo": metodo, "pey_id": pey_id, "estado": "pendiente", "num_ref": num_ref,
@@ -389,6 +389,6 @@ class Servicio:
         secreto = self.d.descifrar(tienda["aviso_secreto"], tid)
         firma = hmac.new(secreto.encode(), cuerpo, hashlib.sha256).hexdigest()
         try:
-            self.avisador(tienda["aviso_url"], cuerpo, {"X-Trama-Firma": firma, "Content-Type": "application/json"})
+            self.avisador(tienda["aviso_url"], cuerpo, {"X-Codiwc-Firma": firma, "Content-Type": "application/json"})
         except Exception as exc:  # noqa: BLE001 - el aviso es de cortesía; WordPress también consulta
             log.warning("No pude avisar a la tienda %s: %s", tid, exc)

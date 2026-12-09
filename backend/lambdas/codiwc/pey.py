@@ -13,7 +13,7 @@ import urllib.request
 from decimal import Decimal
 from typing import Any, Callable
 
-log = logging.getLogger("trama_wc.pey")
+log = logging.getLogger("codiwc.pey")
 
 BASE_URL = "https://api.pey.mx"
 EXPIRACION_MINIMA = 360  # segundos; pey no acepta menos

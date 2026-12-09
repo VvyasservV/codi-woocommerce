@@ -4,13 +4,13 @@ import pytest
 cdk = pytest.importorskip("aws_cdk")
 from aws_cdk.assertions import Match, Template  # noqa: E402
 
-from infra.stack import RUTAS_API, TramaWooStack  # noqa: E402
+from infra.stack import RUTAS_API, CodiWooStack  # noqa: E402
 
 
 @pytest.fixture(scope="module")
 def plantilla():
     app = cdk.App()
-    return Template.from_stack(TramaWooStack(app, "Prueba"))
+    return Template.from_stack(CodiWooStack(app, "Prueba"))
 
 
 def test_lambdas_en_python(plantilla):

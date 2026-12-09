@@ -3,8 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from trama_wc.logica import ErrorTrama
-from trama_wc.pey import PeyError
+from codiwc.logica import ErrorCobro
+from codiwc.pey import PeyError
 
 ETAPAS = [{"nombre": "Anticipo", "monto": "3600"}, {"nombre": "Avance", "monto": "4800"},
           {"nombre": "Liquidación", "monto": "3600"}]
@@ -17,14 +17,14 @@ def test_registro_guarda_llaves_cifradas(servicio, tienda):
 
 
 def test_token_equivocado_no_entra(servicio, tienda):
-    with pytest.raises(ErrorTrama):
+    with pytest.raises(ErrorCobro):
         servicio.autenticar(tienda["tid"] + ".otro")
-    with pytest.raises(ErrorTrama):
+    with pytest.raises(ErrorCobro):
         servicio.autenticar(None)
 
 
 def test_las_etapas_deben_sumar_el_total(servicio, tienda):
-    with pytest.raises(ErrorTrama, match="suman"):
+    with pytest.raises(ErrorCobro, match="suman"):
         servicio.crear_pedido(tienda, "101", "12000", ETAPAS[:2])
 
 
@@ -38,7 +38,7 @@ def test_reintento_identico_regresa_el_mismo_pedido(servicio, tienda):
     a = servicio.crear_pedido(tienda, "101", "12000", ETAPAS)
     b = servicio.crear_pedido(tienda, "101", "12000", ETAPAS)
     assert a["ref"] == b["ref"]
-    with pytest.raises(ErrorTrama):
+    with pytest.raises(ErrorCobro):
         servicio.crear_pedido(tienda, "101", "500", [])
 
 
@@ -57,9 +57,9 @@ def test_flujo_completo_por_etapas(servicio, tienda, pey):
     assert servicio.avisos and b"etapa_pagada" in servicio.avisos[-1][1]
 
     # La segunda etapa no se cobra hasta que la tienda la habilita
-    with pytest.raises(ErrorTrama):
+    with pytest.raises(ErrorCobro):
         servicio.crear_cobro(tienda, "101")
-    with pytest.raises(ErrorTrama, match="anteriores"):
+    with pytest.raises(ErrorCobro, match="anteriores"):
         servicio.habilitar_etapa(tienda, "101", 3)
     for orden in (2, 3):
         servicio.habilitar_etapa(tienda, "101", orden)
@@ -160,7 +160,7 @@ def test_barrido_expira_cobro_no_pagado(servicio, tienda):
 
 def test_push_valida_celular(servicio, tienda, pey):
     servicio.crear_pedido(tienda, "109", "100", [])
-    with pytest.raises(ErrorTrama, match="10 dígitos"):
+    with pytest.raises(ErrorCobro, match="10 dígitos"):
         servicio.crear_cobro(tienda, "109", "push", "123")
     c = servicio.crear_cobro(tienda, "109", "push", "5512345678")
     evento = pey.pagar(servicio.d.cobro(c["id"])["pey_id"])
@@ -170,5 +170,5 @@ def test_push_valida_celular(servicio, tienda, pey):
 def test_error_de_codi_no_activo_se_explica(servicio, tienda, pey):
     servicio.crear_pedido(tienda, "110", "100", [])
     pey.fallar_con = PeyError("API key does not have CoDi enabled", "INVALID_STATE", "req1", 400)
-    with pytest.raises(ErrorTrama, match="activando"):
+    with pytest.raises(ErrorCobro, match="activando"):
         servicio.crear_cobro(tienda, "110")

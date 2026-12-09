@@ -1,4 +1,4 @@
-"""Infraestructura de Trama para WooCommerce con AWS CDK.
+"""Infraestructura de CoDi para WooCommerce con AWS CDK.
 
 API Gateway (HTTP API) -> Lambda Python 3.12 -> DynamoDB, llaves de pey cifradas con KMS,
 y un barrido cada 5 minutos con EventBridge para pagos cuyo webhook no llegó.
@@ -32,7 +32,7 @@ RUTAS_API = [
 ]
 
 
-class TramaWooStack(Stack):
+class CodiWooStack(Stack):
     def __init__(self, scope: Construct, cid: str, *, pey_base_url: str = "https://api.pey.mx",
                  codigo_registro: str = "", **kwargs):
         super().__init__(scope, cid, **kwargs)
@@ -59,7 +59,7 @@ class TramaWooStack(Stack):
                         removal_policy=RemovalPolicy.RETAIN)
 
         api = apigw.HttpApi(
-            self, "Api", api_name="trama-woocommerce",
+            self, "Api", api_name="codiwc-woocommerce",
             cors_preflight=apigw.CorsPreflightOptions(allow_origins=["*"], allow_headers=["authorization", "content-type"],
                                                       allow_methods=[apigw.CorsHttpMethod.ANY]),
         )
@@ -76,7 +76,7 @@ class TramaWooStack(Stack):
         def funcion(nombre: str, handler: str, timeout: int = 20) -> lambda_.Function:
             fn = lambda_.Function(
                 self, nombre, runtime=lambda_.Runtime.PYTHON_3_12, architecture=lambda_.Architecture.ARM_64,
-                handler=f"trama_wc.handlers.{handler}", code=lambda_.Code.from_asset(CODIGO),
+                handler=f"codiwc.handlers.{handler}", code=lambda_.Code.from_asset(CODIGO),
                 timeout=Duration.seconds(timeout), memory_size=256, environment=entorno,
                 log_group=logs.LogGroup(self, f"Logs{nombre}", retention=logs.RetentionDays.ONE_MONTH,
                                         removal_policy=RemovalPolicy.DESTROY),
