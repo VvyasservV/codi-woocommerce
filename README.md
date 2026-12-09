@@ -1,11 +1,14 @@
-# Trama para WooCommerce
+# Paga con CoDi para WooCommerce
 
 Plugin de WordPress para cobrar pedidos de WooCommerce con **CoDi** (sin comisión) usando la API de
 [pey](https://docs.pey.mx), con **cobro por etapas**: anticipo, avance y liquidación.
 
-Es un componente separado de Trama: no comparte código en tiempo de ejecución con la app principal
-(FastAPI en Render). Copia y adapta su lógica de pey (cliente, firma de webhooks, confirmación con
-`GET /transaction`, idempotencia) a un backend serverless en AWS.
+Proyecto para el WordPress Bounty de pey en el Hackatón México 2026.
+
+**Componentes previos:** la lógica de cobro con pey (cliente de la API, verificación de webhooks,
+confirmación con `GET /transaction` e idempotencia) se adaptó de
+[Trama](https://github.com/VvyasservV/Trama), otro proyecto del mismo autor. Aquí se reescribió sin
+dependencias para Lambda y DynamoDB; este repo no depende de Trama para funcionar.
 
 ## Arquitectura
 
@@ -23,10 +26,10 @@ WooCommerce (plugin PHP)  ──HTTPS + token──▶  API Gateway (HTTP API)
 
 - **AWS CDK** (`backend/infra/stack.py`): una tabla DynamoDB, tres Lambdas (API, webhook, barrido),
   HTTP API con límite de peticiones, llave KMS con rotación y una regla de EventBridge.
-- **Lambdas** (`backend/lambdas/trama_wc/`): solo librería estándar + boto3, sin nada que empaquetar.
-- **Plugin** (`plugin/trama-codi-woocommerce/`): PHP 7.4+, sin paso de compilación. HPOS y checkout de bloques.
+- **Lambdas** (`backend/lambdas/codiwc/`): solo librería estándar + boto3, sin nada que empaquetar.
+- **Plugin** (`plugin/codi-woocommerce/`): PHP 7.4+, sin paso de compilación. HPOS y checkout de bloques.
 
-### Reglas de dinero (las mismas de Trama)
+### Reglas de dinero
 
 - El webhook solo avisa; el pago se confirma con `GET /transaction/{id}` antes de aplicar nada.
 - Cada `transactionId` se aplica una sola vez (escritura condicional en DynamoDB) y cada webhook se procesa una vez.
@@ -68,7 +71,7 @@ cdk deploy -c codigo_registro=UN_CODIGO_TUYO   # imprime UrlApi
 Con `codigo_registro`, solo quien tenga ese código puede dar de alta tiendas (se pega una vez en los
 ajustes del plugin). Sin él, el alta queda abierta y solo la frena el límite de 1 petición/s de esa ruta.
 
-Luego sube `trama-codi-woocommerce.zip` (`./scripts/empaquetar.sh`) a tu WordPress y sigue el
+Luego sube `codi-woocommerce.zip` (`./scripts/empaquetar.sh`) a tu WordPress y sigue el
 `readme.txt` del plugin.
 
 ## Probar
