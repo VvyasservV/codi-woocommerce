@@ -21,6 +21,18 @@
 		});
 	}
 
+	function qrDeTexto(texto) {
+		if (!texto || typeof window.qrcode !== 'function') { return null; }
+		try {
+			var qr = window.qrcode(0, 'M');
+			qr.addData(texto);
+			qr.make();
+			return qr.createDataURL(Math.max(2, Math.floor(240 / (qr.getModuleCount() + 8))), 16);
+		} catch (e) {
+			return null;
+		}
+	}
+
 	function pintarQr(cobro) {
 		if (!cobro || (cobroActual && cobroActual.id === cobro.id)) { return; }
 		cobroActual = cobro;
@@ -30,16 +42,26 @@
 			caja.textContent = t.enviado;
 			return;
 		}
+		var img = document.createElement('img');
+		img.width = 240; img.height = 240;
+		img.alt = 'Código QR CoDi para pagar';
+		// Si pey no manda imagen (o no se puede abrir), dibujamos el QR con el texto CoDi
+		var dibujar = function () {
+			var qr = qrDeTexto(cobro.qr_string);
+			if (qr) {
+				img.src = qr;
+			} else if (cobro.qr_string) {
+				var pre = document.createElement('code');
+				pre.textContent = cobro.qr_string;
+				caja.replaceChild(pre, img);
+			}
+		};
+		caja.appendChild(img);
 		if (cobro.qr_image) {
-			var img = document.createElement('img');
-			img.width = 240; img.height = 240;
-			img.alt = 'Código QR CoDi para pagar';
+			img.onerror = function () { img.onerror = null; dibujar(); };
 			img.src = cobro.qr_image.indexOf('data:') === 0 ? cobro.qr_image : 'data:image/png;base64,' + cobro.qr_image;
-			caja.appendChild(img);
-		} else if (cobro.qr_string) {
-			var pre = document.createElement('code');
-			pre.textContent = cobro.qr_string;
-			caja.appendChild(pre);
+		} else {
+			dibujar();
 		}
 		var vence = new Date(cobro.expira);
 		if (!isNaN(vence)) {

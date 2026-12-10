@@ -68,7 +68,8 @@ class CodiWooStack(Stack):
         etapa.default_route_settings = apigw.CfnStage.RouteSettingsProperty(
             throttling_burst_limit=50, throttling_rate_limit=20)
         # El alta de tiendas casi no se usa: límite mucho más bajo para frenar registros automatizados
-        etapa.route_settings = {"POST /v1/tiendas": {"ThrottlingBurstLimit": 2, "ThrottlingRateLimit": 1}}
+        limites_por_ruta = {"POST /v1/tiendas": {"ThrottlingBurstLimit": 2, "ThrottlingRateLimit": 1}}
+        etapa.route_settings = limites_por_ruta
 
         entorno = {"TABLA": tabla.table_name, "KMS_KEY_ID": llave.key_id, "PEY_BASE_URL": pey_base_url,
                    "URL_PUBLICA": api.api_endpoint, "CODIGO_REGISTRO": codigo_registro}
@@ -91,7 +92,11 @@ class CodiWooStack(Stack):
 
         integ_api = integ.HttpLambdaIntegration("IntegApi", fn_api)
         for metodo, ruta in RUTAS_API:
-            api.add_routes(path=ruta, methods=[apigw.HttpMethod(metodo)], integration=integ_api)
+            rutas = api.add_routes(path=ruta, methods=[apigw.HttpMethod(metodo)], integration=integ_api)
+            if f"{metodo} {ruta}" in limites_por_ruta:
+                # El límite por ruta exige que la ruta exista antes que la etapa
+                for r in rutas:
+                    etapa.add_dependency(r.node.default_child)
         api.add_routes(path="/v1/webhooks/{tienda}", methods=[apigw.HttpMethod.POST],
                        integration=integ.HttpLambdaIntegration("IntegWebhook", fn_webhook))
 

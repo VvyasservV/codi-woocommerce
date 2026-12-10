@@ -84,9 +84,14 @@ class Codiwc_Admin {
 					$etapa = $e;
 				}
 			}
-			self::correo_etapa( $order, $etapa );
-			/* translators: %s: etapa */
-			$order->add_order_note( sprintf( __( 'CoDi: se habilitó el cobro de %s y se envió el enlace al cliente.', 'codiwc' ), $etapa['nombre'] ) );
+			if ( self::correo_etapa( $order, $etapa ) ) {
+				/* translators: %s: etapa */
+				$order->add_order_note( sprintf( __( 'CoDi: se habilitó el cobro de %s y se envió el enlace al cliente.', 'codiwc' ), $etapa['nombre'] ) );
+			} else {
+				$aviso = 'sin_correo';
+				/* translators: %s: etapa */
+				$order->add_order_note( sprintf( __( 'CoDi: se habilitó el cobro de %s, pero no se pudo enviar el correo. Comparte el enlace de pago con el cliente.', 'codiwc' ), $etapa['nombre'] ) );
+			}
 		} catch ( Exception $e ) {
 			$aviso = rawurlencode( $e->getMessage() );
 		}
@@ -94,6 +99,7 @@ class Codiwc_Admin {
 		exit;
 	}
 
+	/** @return bool Si WordPress pudo mandar el correo. */
 	private static function correo_etapa( $order, $etapa ) {
 		$mailer = WC()->mailer();
 		/* translators: 1: tienda, 2: etapa */
@@ -103,7 +109,7 @@ class Codiwc_Admin {
 			__( 'Hola %1$s, tu pedido #%3$s avanzó y ya toca pagar %2$s por $%4$s.', 'codiwc' ),
 			$order->get_billing_first_name(), $etapa['nombre'], $order->get_order_number(), number_format( (float) $etapa['monto'], 2 )
 		) ) . '</p><p><a href="' . esc_url( $order->get_checkout_payment_url( true ) ) . '">' . esc_html__( 'Pagar con CoDi', 'codiwc' ) . '</a></p>';
-		$mailer->send( $order->get_billing_email(), $asunto, $mailer->wrap_message( $asunto, $cuerpo ) );
+		return (bool) $mailer->send( $order->get_billing_email(), $asunto, $mailer->wrap_message( $asunto, $cuerpo ) );
 	}
 
 	public static function avisos() {
@@ -113,6 +119,8 @@ class Codiwc_Admin {
 		$aviso = sanitize_text_field( wp_unslash( $_GET['codiwc_aviso'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		if ( 'ok' === $aviso ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'CoDi: etapa habilitada y correo enviado al cliente.', 'codiwc' ) . '</p></div>';
+		} elseif ( 'sin_correo' === $aviso ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'CoDi: etapa habilitada, pero no se pudo enviar el correo. Copia el enlace de pago de la caja "Etapas de cobro" y mándaselo al cliente.', 'codiwc' ) . '</p></div>';
 		} else {
 			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( 'CoDi: ' . $aviso ) . '</p></div>';
 		}

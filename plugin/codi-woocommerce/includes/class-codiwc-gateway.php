@@ -104,31 +104,16 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			WC_Admin_Settings::add_error( __( 'CoDi: el plan de etapas general no es válido, regresé al de 30/40/30.', 'codiwc' ) );
 			$this->update_option( 'plan_default', Codiwc_Etapas::PLAN_DEFAULT );
 		}
-		if ( ! $this->get_option( 'api_url' ) || ( ! $key && ! $secret ) ) {
+		$url = $this->get_option( 'api_url' );
+		if ( ! $url || ( ! $key && ! $secret && ! Codiwc_Api::cambio_de_backend( $url ) ) ) {
 			return $ok;
 		}
 		$aviso = rest_url( 'codiwc/v1/aviso' );
 		$aviso = 0 === strpos( $aviso, 'https://' ) ? $aviso : '';
 		try {
-			if ( ! get_option( 'codiwc_token' ) ) {
-				if ( ! $key ) {
-					throw new Exception( __( 'Primero escribe la API key de pey.', 'codiwc' ) );
-				}
-				$r = ( new Codiwc_Api( $this->get_option( 'api_url' ) ) )->registrar_tienda( get_bloginfo( 'name' ), $key, $secret, $aviso, $codigo );
-				update_option( 'codiwc_token', $r['token'], false );
-				update_option( 'codiwc_aviso_secreto', $r['aviso_secreto'], false );
-				update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
+			if ( 'registrada' === Codiwc_Api::conectar_tienda( $url, get_bloginfo( 'name' ), $key, $secret, $aviso, $codigo ) ) {
 				WC_Admin_Settings::add_message( __( 'CoDi: tienda conectada. Ahora crea el webhook en pey con la URL que aparece abajo.', 'codiwc' ) );
 			} else {
-				$cambios = array( 'aviso_url' => $aviso );
-				if ( $key ) {
-					$cambios['pey_api_key'] = $key;
-				}
-				if ( $secret ) {
-					$cambios['webhook_secret'] = $secret;
-				}
-				$r = Codiwc_Api::desde_ajustes()->actualizar_tienda( $cambios );
-				update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
 				WC_Admin_Settings::add_message( __( 'CoDi: llaves actualizadas.', 'codiwc' ) );
 			}
 		} catch ( Exception $e ) {
@@ -179,7 +164,8 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			return;
 		}
 		wp_enqueue_style( 'codiwc', CODIWC_URL . 'assets/codiwc.css', array(), CODIWC_VERSION );
-		wp_enqueue_script( 'codiwc', CODIWC_URL . 'assets/pago.js', array(), CODIWC_VERSION, true );
+		wp_enqueue_script( 'codiwc-qrcode', CODIWC_URL . 'assets/qrcode.js', array(), '1.4.4', true );
+		wp_enqueue_script( 'codiwc', CODIWC_URL . 'assets/pago.js', array( 'codiwc-qrcode' ), CODIWC_VERSION, true );
 		wp_localize_script( 'codiwc', 'CodiWC', array(
 			'estadoUrl' => WC_AJAX::get_endpoint( 'codiwc_estado' ),
 			'pushUrl'   => WC_AJAX::get_endpoint( 'codiwc_push' ),
@@ -207,6 +193,9 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			$estado = 'pagada' === $e['estado'] ? __( 'pagada', 'codiwc' ) : ( 'por_cobrar' === $e['estado'] ? __( 'por pagar', 'codiwc' ) : __( 'más adelante', 'codiwc' ) );
 			echo '<li>' . esc_html( $e['nombre'] . ' · $' . number_format( (float) $e['monto'], 2 ) . ' · ' . $estado ) . '</li>';
 		}
-		echo '</ol><p>' . esc_html__( 'Cuando toque la siguiente etapa te mandaremos un correo con el enlace para pagarla con CoDi.', 'codiwc' ) . '</p></section>';
+		$texto = ! empty( $pedido['liquidado'] )
+			? __( 'Ya pagaste todas las etapas. ¡Gracias!', 'codiwc' )
+			: __( 'Cuando toque la siguiente etapa te mandaremos un correo con el enlace para pagarla con CoDi.', 'codiwc' );
+		echo '</ol><p>' . esc_html( $texto ) . '</p></section>';
 	}
 }
