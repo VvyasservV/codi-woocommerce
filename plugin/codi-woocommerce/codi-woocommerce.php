@@ -37,6 +37,7 @@ add_action( 'plugins_loaded', function () {
 	require_once CODIWC_DIR . 'includes/class-codiwc-api.php';
 	require_once CODIWC_DIR . 'includes/class-codiwc-etapas.php';
 	require_once CODIWC_DIR . 'includes/class-codiwc-sync.php';
+	require_once CODIWC_DIR . 'includes/class-codiwc-evidencia.php';
 	require_once CODIWC_DIR . 'includes/class-codiwc-gateway.php';
 	require_once CODIWC_DIR . 'includes/class-codiwc-admin.php';
 
