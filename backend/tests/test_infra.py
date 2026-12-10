@@ -41,3 +41,11 @@ def test_barrido_programado_y_llave_kms(plantilla):
 def test_alta_de_tiendas_con_limite_propio(plantilla):
     plantilla.has_resource_properties("AWS::ApiGatewayV2::Stage", {
         "RouteSettings": {"POST /v1/tiendas": {"ThrottlingBurstLimit": 2, "ThrottlingRateLimit": 1}}})
+
+
+def test_la_etapa_espera_a_la_ruta_con_limite(plantilla):
+    # Sin esto, CloudFormation crea la etapa antes que la ruta y el despliegue falla
+    etapa = next(iter(plantilla.find_resources("AWS::ApiGatewayV2::Stage").values()))
+    rutas = plantilla.find_resources("AWS::ApiGatewayV2::Route",
+                                     {"Properties": {"RouteKey": "POST /v1/tiendas"}})
+    assert set(rutas) <= set(etapa.get("DependsOn", []))
