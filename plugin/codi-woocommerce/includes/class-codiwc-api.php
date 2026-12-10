@@ -22,6 +22,57 @@ class Codiwc_Api {
 		return new self( isset( $ajustes['api_url'] ) ? $ajustes['api_url'] : '', get_option( 'codiwc_token', '' ) );
 	}
 
+	/**
+	 * ¿La tienda tiene token de un backend distinto al de esta URL?
+	 * Sin la URL del registro (instalaciones viejas) no se sabe: lo dirá el 401.
+	 */
+	public static function cambio_de_backend( $api_url ) {
+		$registro = (string) get_option( 'codiwc_api_url_registro', '' );
+		return '' !== get_option( 'codiwc_token', '' ) && '' !== $registro
+			&& untrailingslashit( $registro ) !== untrailingslashit( (string) $api_url );
+	}
+
+	/**
+	 * Registra la tienda la primera vez, o cuando cambió el backend o este ya no
+	 * reconoce el token (401). Si no, solo actualiza las llaves.
+	 *
+	 * @return string 'registrada' o 'actualizada'.
+	 * @throws Exception Con un mensaje que se puede mostrar.
+	 */
+	public static function conectar_tienda( $api_url, $nombre, $key, $secret, $aviso, $codigo = '' ) {
+		$token = (string) get_option( 'codiwc_token', '' );
+		if ( '' !== $token && ! self::cambio_de_backend( $api_url ) ) {
+			$cambios = array( 'aviso_url' => $aviso );
+			if ( $key ) {
+				$cambios['pey_api_key'] = $key;
+			}
+			if ( $secret ) {
+				$cambios['webhook_secret'] = $secret;
+			}
+			try {
+				$r = ( new self( $api_url, $token ) )->actualizar_tienda( $cambios );
+				update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
+				update_option( 'codiwc_api_url_registro', $api_url, false );
+				return 'actualizada';
+			} catch ( Exception $e ) {
+				if ( 401 !== $e->getCode() ) {
+					throw $e;
+				}
+			}
+		}
+		if ( ! $key ) {
+			throw new Exception( '' !== $token
+				? __( 'Este backend no conoce tu tienda: escribe la API key de pey para conectarla de nuevo.', 'codiwc' )
+				: __( 'Primero escribe la API key de pey.', 'codiwc' ) );
+		}
+		$r = ( new self( $api_url ) )->registrar_tienda( $nombre, $key, $secret, $aviso, $codigo );
+		update_option( 'codiwc_token', $r['token'], false );
+		update_option( 'codiwc_aviso_secreto', $r['aviso_secreto'], false );
+		update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
+		update_option( 'codiwc_api_url_registro', $api_url, false );
+		return 'registrada';
+	}
+
 	public function listo() {
 		return '' !== $this->base && '' !== $this->token;
 	}
