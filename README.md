@@ -51,7 +51,7 @@ Estos son **ejemplos de configuración** con la misma función de etapas, no mó
 
 | Giro | Plan de ejemplo |
 |---|---|
-| Carpintería y fabricación (la tienda demo) | `Anticipo:30, Avance:40, Liquidación:30` |
+| Carpintería y fabricación ([la tienda demo](demo/)) | `Anticipo:30, Avance:40, Liquidación:30` |
 | Eventos | `Apartado:50, Fecha del evento:50` |
 | Construcción | `Inicio:30, Obra gris:40, Terminación:30` |
 | Cursos | `Inscripción:20, Módulo 1:40, Módulo 2:40` |
