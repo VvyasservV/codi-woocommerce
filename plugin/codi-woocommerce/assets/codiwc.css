@@ -43,6 +43,7 @@
 .codiwc-etapas li.codiwc-por_cobrar::before{background:var(--cw-tinta)}
 .codiwc-etapas b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .codiwc-etapas small{display:block;font-size:12px;font-weight:500;color:var(--cw-tenue);font-variant-numeric:tabular-nums}
+.codiwc-etapas small+small{font-size:11px;font-weight:600}
 .codiwc-etapas .codiwc-pagada small{color:var(--cw-acento)}
 .codiwc-etapas .codiwc-pendiente b{color:var(--cw-tenue)}
 

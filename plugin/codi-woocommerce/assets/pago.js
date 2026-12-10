@@ -153,6 +153,7 @@
 				var li = document.createElement('li');
 				li.appendChild(document.createElement('b'));
 				li.appendChild(document.createElement('small'));
+				li.appendChild(document.createElement('small'));
 				lista.appendChild(li);
 			});
 		}
@@ -160,7 +161,9 @@
 			var li = lista.children[i];
 			li.className = 'codiwc-' + e.estado;
 			li.querySelector('b').textContent = e.nombre;
-			li.querySelector('small').textContent = pesos(e.monto) + ' · ' + (nombresEstado[e.estado] || e.estado);
+			var chicos = li.querySelectorAll('small');
+			chicos[0].textContent = pesos(e.monto);
+			chicos[1].textContent = nombresEstado[e.estado] || e.estado;
 			li.setAttribute('aria-current', e.estado === 'por_cobrar' ? 'step' : 'false');
 		});
 	}
