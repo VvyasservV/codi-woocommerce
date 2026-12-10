@@ -45,6 +45,19 @@ WooCommerce (plugin PHP)  ──HTTPS + token──▶  API Gateway (HTTP API)
 3. Cuando avanzas, en el pedido das clic en **Cobrar Avance**: al cliente le llega un correo con su enlace.
 4. Al pagar la última etapa el pedido pasa a *Procesando* (`payment_complete`).
 
+Los nombres y porcentajes de las etapas los pone cada negocio, y el cliente ve esos mismos nombres en la página de pago y en los correos. Algunos planes por giro:
+
+| Giro | Plan |
+|---|---|
+| Muebles y carpintería (la tienda demo) | `Anticipo:30, Avance:40, Liquidación:30` |
+| Eventos y banquetes | `Apartado:50, Día del evento:50` |
+| Construcción y remodelación | `Anticipo:20, Obra negra:30, Acabados:30, Entrega:20` |
+| Cursos y talleres | `Inscripción:20, Mes 1:40, Mes 2:40` |
+| Diseño y desarrollo | `Inicio:50, Entrega:50` |
+| Talleres mecánicos | `Diagnóstico:20, Refacciones:50, Entrega:30` |
+
+Un producto sin plan se cobra completo en un solo pago, como cualquier pasarela.
+
 ## API del backend
 
 | Método | Ruta | Para qué |
