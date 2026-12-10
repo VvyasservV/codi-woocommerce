@@ -12,12 +12,22 @@ class Codiwc_Admin {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'caja' ) );
 		add_action( 'admin_post_codiwc_habilitar', array( __CLASS__, 'habilitar' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'avisos' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'scripts' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( CODIWC_FILE ), array( __CLASS__, 'enlace_ajustes' ) );
 	}
 
 	public static function enlace_ajustes( $links ) {
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=codiwc' ) ) . '">' . esc_html__( 'Ajustes', 'codiwc' ) . '</a>' );
 		return $links;
+	}
+
+	/** El selector de fotos de WordPress, solo en la pantalla del pedido. */
+	public static function scripts() {
+		$pantalla = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$pedido   = function_exists( 'wc_get_page_screen_id' ) ? wc_get_page_screen_id( 'shop-order' ) : 'shop_order';
+		if ( $pantalla && in_array( $pantalla->id, array( $pedido, 'shop_order' ), true ) ) {
+			wp_enqueue_media();
+		}
 	}
 
 	public static function caja() {
@@ -70,13 +80,34 @@ class Codiwc_Admin {
 		echo '</ol>';
 		if ( $siguiente && ! $hay_por_cobrar ) {
 			$url = wp_nonce_url( admin_url( 'admin-post.php?action=codiwc_habilitar&order=' . $order->get_id() . '&etapa=' . (int) $siguiente['orden'] ), 'codiwc_habilitar_' . $order->get_id() );
+			echo '<div class="codiwc-evidencia-campos">';
+			echo '<label for="codiwc-nota"><strong>' . esc_html__( 'Avance para el cliente', 'codiwc' ) . '</strong> <span>(' . esc_html__( 'opcional', 'codiwc' ) . ')</span></label>';
+			echo '<textarea id="codiwc-nota" rows="3" maxlength="' . esc_attr( Codiwc_Evidencia::MAX_NOTA ) . '" placeholder="' . esc_attr__( 'Ej. La mesa ya está armada; sigue el barniz.', 'codiwc' ) . '"></textarea>';
+			echo '<input type="hidden" id="codiwc-foto" value="">';
+			echo '<div class="codiwc-foto-vista" id="codiwc-foto-vista" hidden></div>';
+			echo '<p><button type="button" class="button codiwc-elegir-foto" id="codiwc-elegir-foto">' . esc_html__( 'Agregar foto del avance', 'codiwc' ) . '</button> <button type="button" class="button-link codiwc-quitar-foto" id="codiwc-quitar-foto" hidden>' . esc_html__( 'Quitar', 'codiwc' ) . '</button></p>';
+			echo '<p class="description">' . esc_html__( 'El cliente ve la nota y la foto en su página de pago y en el correo, antes de pagar.', 'codiwc' ) . '</p>';
+			echo '</div>';
 			/* translators: 1: nombre de la etapa, 2: monto */
-			echo '<p><a class="button button-primary codiwc-caja-boton" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( 'Cobrar %1$s · $%2$s', 'codiwc' ), $siguiente['nombre'], number_format( (float) $siguiente['monto'], 2 ) ) ) . '</a></p>';
+			echo '<p><a class="button button-primary codiwc-caja-boton" id="codiwc-cobrar" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( 'Cobrar %1$s · $%2$s', 'codiwc' ), $siguiente['nombre'], number_format( (float) $siguiente['monto'], 2 ) ) ) . '</a></p>';
 			echo '<p class="description">' . esc_html__( 'Le mandamos al cliente un correo con el enlace para pagar con CoDi.', 'codiwc' ) . '</p>';
+			self::script_evidencia();
 		} elseif ( $hay_por_cobrar ) {
 			$enlace = $order->get_checkout_payment_url( true );
 			echo '<p class="description">' . esc_html__( 'Esperando a que el cliente pague. Si no le llegó el correo, mándale este enlace:', 'codiwc' ) . '</p>';
 			echo '<p class="codiwc-caja-enlace"><input type="text" readonly value="' . esc_attr( $enlace ) . '" onclick="this.select()" aria-label="' . esc_attr__( 'Enlace de pago para el cliente', 'codiwc' ) . '"> <a class="button" href="' . esc_url( $enlace ) . '" target="_blank" rel="noopener">' . esc_html__( 'Abrir', 'codiwc' ) . '</a></p>';
+			$actual = Codiwc_Evidencia::etapa_por_cobrar( $pedido );
+			$ev     = $actual ? Codiwc_Evidencia::de_etapa( $order, $actual['orden'] ) : null;
+			$wa     = $actual ? Codiwc_Evidencia::url_whatsapp(
+				$order->get_billing_phone(),
+				Codiwc_Evidencia::mensaje_whatsapp( $order->get_billing_first_name(), get_bloginfo( 'name' ), $order->get_order_number(), $actual['nombre'], $actual['monto'], $enlace, $ev ? $ev['nota'] : '' )
+			) : '';
+			if ( $wa ) {
+				echo '<p><a class="button codiwc-caja-boton codiwc-caja-wa" href="' . esc_url( $wa ) . '" target="_blank" rel="noopener">' . esc_html__( 'Enviar cobro por WhatsApp', 'codiwc' ) . '</a></p>';
+			}
+			if ( $ev ) {
+				self::pintar_evidencia( $ev );
+			}
 		} elseif ( ! empty( $pedido['liquidado'] ) ) {
 			echo '<p class="codiwc-caja-ok">' . esc_html__( 'Pedido liquidado. No hay nada más que cobrar.', 'codiwc' ) . '</p>';
 		}
@@ -93,6 +124,10 @@ class Codiwc_Admin {
 .codiwc-caja li.codiwc-pagada em{background:#e2f1e9;color:#0e7a55}.codiwc-caja li.codiwc-por_cobrar em{background:#fbf0dc;color:#9a5c00}
 .codiwc-caja-boton{width:100%;text-align:center}.codiwc-caja-enlace{display:flex;gap:4px}.codiwc-caja-enlace input{flex:1;min-width:0;font-size:12px}
 .codiwc-caja-ok{color:#0e7a55;font-weight:600}
+.codiwc-evidencia-campos{margin:4px 0 8px;padding-top:8px;border-top:1px solid #f0f0f1}.codiwc-evidencia-campos label span{color:#646970;font-weight:400}
+.codiwc-evidencia-campos textarea{width:100%;margin:4px 0}.codiwc-foto-vista img,.codiwc-caja-evidencia img{display:block;max-width:100%;height:auto;border-radius:4px;margin:4px 0}
+.codiwc-caja-wa{background:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}
+.codiwc-caja-evidencia{margin:8px 0 0;padding:8px;border-radius:4px;background:#f6f7f7;font-size:12px}.codiwc-caja-evidencia p{margin:0}
 </style>';
 	}
 
@@ -108,6 +143,12 @@ class Codiwc_Admin {
 		try {
 			$pedido = Codiwc_Api::desde_ajustes()->habilitar_etapa( $order->get_meta( '_codiwc_ref' ), $orden );
 			Codiwc_Sync::aplicar( $order, $pedido );
+			$nota = isset( $_GET['nota'] ) ? sanitize_textarea_field( wp_unslash( $_GET['nota'] ) ) : '';
+			$foto = isset( $_GET['foto'] ) ? absint( $_GET['foto'] ) : 0;
+			if ( $foto && ( ! wp_attachment_is_image( $foto ) || ! current_user_can( 'edit_post', $foto ) ) ) {
+				$foto = 0;
+			}
+			Codiwc_Evidencia::guardar( $order, $orden, $nota, $foto );
 			$etapa = null;
 			foreach ( $pedido['etapas'] as $e ) {
 				if ( (int) $e['orden'] === $orden ) {
@@ -138,8 +179,74 @@ class Codiwc_Admin {
 			/* translators: 1: nombre, 2: etapa, 3: pedido, 4: monto */
 			__( 'Hola %1$s, tu pedido #%3$s avanzó y ya toca pagar %2$s por $%4$s.', 'codiwc' ),
 			$order->get_billing_first_name(), $etapa['nombre'], $order->get_order_number(), number_format( (float) $etapa['monto'], 2 )
-		) ) . '</p><p><a href="' . esc_url( $order->get_checkout_payment_url( true ) ) . '">' . esc_html__( 'Pagar con CoDi', 'codiwc' ) . '</a></p>';
+		) ) . '</p>';
+		$ev = Codiwc_Evidencia::de_etapa( $order, $etapa['orden'] );
+		if ( $ev ) {
+			$cuerpo .= '<p><strong>' . esc_html__( 'Así va tu pedido:', 'codiwc' ) . '</strong></p>';
+			if ( $ev['foto'] ) {
+				$src = wp_get_attachment_image_url( $ev['foto'], 'medium_large' );
+				if ( $src ) {
+					$cuerpo .= '<p><img src="' . esc_url( $src ) . '" alt="' . esc_attr__( 'Foto del avance', 'codiwc' ) . '" style="max-width:100%;height:auto;border-radius:6px"></p>';
+				}
+			}
+			if ( '' !== $ev['nota'] ) {
+				$cuerpo .= '<p>' . nl2br( esc_html( $ev['nota'] ) ) . '</p>';
+			}
+		}
+		$cuerpo .= '<p><a href="' . esc_url( $order->get_checkout_payment_url( true ) ) . '">' . esc_html__( 'Pagar con CoDi', 'codiwc' ) . '</a></p>';
 		return (bool) $mailer->send( $order->get_billing_email(), $asunto, $mailer->wrap_message( $asunto, $cuerpo ) );
+	}
+
+	private static function pintar_evidencia( $ev ) {
+		echo '<div class="codiwc-caja-evidencia"><p><strong>' . esc_html__( 'Lo que ve el cliente:', 'codiwc' ) . '</strong></p>';
+		if ( $ev['foto'] ) {
+			echo wp_get_attachment_image( $ev['foto'], 'medium' );
+		}
+		if ( '' !== $ev['nota'] ) {
+			echo '<p>' . nl2br( esc_html( $ev['nota'] ) ) . '</p>';
+		}
+		echo '</div>';
+	}
+
+	/** Pasa la nota y la foto al enlace de "Cobrar". Sin JS el enlace sigue sirviendo, solo sin evidencia. */
+	private static function script_evidencia() {
+		?>
+<script>
+( function () {
+	var cobrar = document.getElementById( 'codiwc-cobrar' ), nota = document.getElementById( 'codiwc-nota' ),
+		foto = document.getElementById( 'codiwc-foto' ), vista = document.getElementById( 'codiwc-foto-vista' ),
+		elegir = document.getElementById( 'codiwc-elegir-foto' ), quitar = document.getElementById( 'codiwc-quitar-foto' ), marco;
+	if ( ! cobrar ) { return; }
+	cobrar.addEventListener( 'click', function ( ev ) {
+		var url = new URL( cobrar.href );
+		if ( nota.value.trim() ) { url.searchParams.set( 'nota', nota.value.trim() ); }
+		if ( foto.value ) { url.searchParams.set( 'foto', foto.value ); }
+		ev.preventDefault();
+		cobrar.setAttribute( 'aria-disabled', 'true' );
+		window.location.href = url.toString();
+	} );
+	if ( ! window.wp || ! wp.media ) { elegir.hidden = true; return; }
+	elegir.addEventListener( 'click', function () {
+		if ( ! marco ) {
+			marco = wp.media( { title: elegir.textContent, library: { type: 'image' }, multiple: false } );
+			marco.on( 'select', function () {
+				var a = marco.state().get( 'selection' ).first().toJSON(), t = a.sizes && a.sizes.medium ? a.sizes.medium : a;
+				foto.value = a.id;
+				vista.innerHTML = '';
+				var img = document.createElement( 'img' );
+				img.src = t.url; img.alt = a.alt || '';
+				vista.appendChild( img );
+				vista.hidden = false; quitar.hidden = false;
+			} );
+		}
+		marco.open();
+	} );
+	quitar.addEventListener( 'click', function () {
+		foto.value = ''; vista.innerHTML = ''; vista.hidden = true; quitar.hidden = true;
+	} );
+}() );
+</script>
+		<?php
 	}
 
 	public static function avisos() {
