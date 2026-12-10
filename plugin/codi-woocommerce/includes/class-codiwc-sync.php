@@ -14,6 +14,7 @@ class Codiwc_Sync {
 		add_action( 'init', array( __CLASS__, 'registrar_estado' ) );
 		add_filter( 'wc_order_statuses', array( __CLASS__, 'agregar_estado' ) );
 		add_filter( 'woocommerce_valid_order_statuses_for_payment', array( __CLASS__, 'se_puede_pagar' ), 10, 2 );
+		add_filter( 'woocommerce_valid_order_statuses_for_payment_complete', array( __CLASS__, 'se_puede_pagar' ), 10, 2 );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'cuenta_como_pagado' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'rutas' ) );
 		add_action( 'wc_ajax_codiwc_estado', array( __CLASS__, 'ajax_estado' ) );
@@ -47,7 +48,7 @@ class Codiwc_Sync {
 		return $nuevos;
 	}
 
-	/** Un pedido con anticipo pagado sigue pudiendo pagar sus etapas siguientes. */
+	/** Un pedido con anticipo pagado sigue pudiendo pagar sus etapas y pasar a pagado al liquidar. */
 	public static function se_puede_pagar( $estados, $order = null ) {
 		$estados[] = 'codi-etapas';
 		return $estados;
@@ -96,10 +97,6 @@ class Codiwc_Sync {
 			return;
 		}
 		if ( ! empty( $pedido['liquidado'] ) ) {
-			if ( $order->has_status( 'codi-etapas' ) ) {
-				$order->set_status( 'pending' ); // payment_complete solo avanza desde estados que necesitan pago
-				$order->save();
-			}
 			$order->payment_complete( $order->get_meta( '_codiwc_ref' ) );
 		} elseif ( ! $order->has_status( 'codi-etapas' ) ) {
 			$order->update_status( 'codi-etapas', __( 'CoDi: anticipo recibido, faltan etapas por cobrar.', 'codiwc' ) );
