@@ -147,6 +147,14 @@
 @keyframes codiwc-traza{to{stroke-dashoffset:0}}
 
 @media (max-width:380px){.codiwc-pago{padding:20px 16px}.codiwc-monto{font-size:34px}}
+/* Evidencia del avance: lo que el negocio muestra antes de cobrar la etapa */
+.codiwc-evidencia{margin:0;display:grid;gap:10px;padding:12px;border:1px solid var(--cw-linea);border-radius:calc(var(--cw-radio) - 6px);background:var(--cw-crema);animation:codiwc-aparece .5s var(--cw-curva) both}
+.codiwc-evidencia-foto{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:calc(var(--cw-radio) - 10px)}
+.codiwc-evidencia figcaption{display:grid;gap:4px;font-size:.92em;color:var(--cw-tinta)}
+.codiwc-evidencia figcaption span{line-height:1.45}
+.codiwc-evidencia time{font-size:.85em;color:var(--cw-tenue)}
+.codiwc-pago[data-estado="pagado"] .codiwc-evidencia,.codiwc-pago[data-estado="liquidado"] .codiwc-evidencia{display:none}
+@keyframes codiwc-aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
 	.codiwc-pago,.codiwc-pago *,.codiwc-pago *::before,.codiwc-pago *::after{animation:none!important;transition:none!important}
 	.codiwc-palomita path{stroke-dashoffset:0}
