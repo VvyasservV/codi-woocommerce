@@ -60,6 +60,7 @@ $base = dirname( __DIR__ ) . '/codi-woocommerce/includes/';
 require $base . 'class-codiwc-api.php';
 require $base . 'class-codiwc-etapas.php';
 require $base . 'class-codiwc-sync.php';
+require $base . 'class-codiwc-evidencia.php';
 
 $GLOBALS['fallas'] = 0;
 function revisar( $cond, $que ) {
