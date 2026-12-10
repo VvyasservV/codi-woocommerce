@@ -172,11 +172,37 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			'orderId'   => $order->get_id(),
 			'key'       => $order->get_order_key(),
 			'textos'    => array(
-				'esperando' => __( 'Esperando tu pago…', 'codiwc' ),
-				'pagado'    => __( '¡Pago recibido!', 'codiwc' ),
-				'siguiente' => __( 'Te avisaremos cuando toque la siguiente etapa.', 'codiwc' ),
-				'enviado'   => __( 'Listo, revisa la app de tu banco para aceptar el cobro.', 'codiwc' ),
-				'vence'     => __( 'El QR vence a las', 'codiwc' ),
+				'esperando'         => __( 'Esperando tu pago · se actualiza solo', 'codiwc' ),
+				'pagado'            => __( '¡Pago recibido!', 'codiwc' ),
+				'pedidoPagado'      => __( '¡Pedido pagado!', 'codiwc' ),
+				/* translators: 1: monto */
+				'pagaste'           => __( 'Pagaste %1$s', 'codiwc' ),
+				/* translators: 1: monto, 2: nombre de la etapa */
+				'pagasteDe'         => __( 'Pagaste %1$s · %2$s', 'codiwc' ),
+				/* translators: 1: total, 2: número de etapas */
+				'totalEtapas'       => __( '%1$s en %2$s etapas', 'codiwc' ),
+				/* translators: 1: siguiente etapa, 2: monto */
+				'siguiente'         => __( 'Cuando tu pedido avance te mandamos un correo con el enlace para pagar la siguiente etapa: %1$s (%2$s). No tienes que hacer nada más.', 'codiwc' ),
+				'siguienteGenerico' => __( 'Te avisaremos por correo cuando toque la siguiente etapa.', 'codiwc' ),
+				'enviado'           => __( 'Listo, mandamos el cobro a tu celular. Abre la app de tu banco y acéptalo.', 'codiwc' ),
+				'venceEn'           => __( 'El código vence en', 'codiwc' ),
+				'generando'         => __( 'Generando otro código…', 'codiwc' ),
+				'altQr'             => __( 'Código QR de CoDi para pagar', 'codiwc' ),
+				/* translators: 1: etapa actual, 2: total de etapas */
+				'etapaDe'           => __( 'Etapa %1$s de %2$s', 'codiwc' ),
+				/* translators: 1: etapa, 2: monto total de la etapa */
+				'faltaDe'           => __( 'Resto de %1$s (total %2$s)', 'codiwc' ),
+				'pagada'            => __( 'Pagada', 'codiwc' ),
+				'porPagar'          => __( 'Por pagar', 'codiwc' ),
+				'despues'           => __( 'Después', 'codiwc' ),
+				'sinConexion'       => __( 'Si ya pagaste, no te preocupes: tu pago está a salvo.', 'codiwc' ),
+				'sinConexionCorto'  => __( 'Sin conexión, reintentando…', 'codiwc' ),
+				/* translators: 1: segundos */
+				'reintentoEn'       => __( 'Reintentamos en %1$s s.', 'codiwc' ),
+				'telInvalido'       => __( 'Escribe los 10 dígitos de tu celular.', 'codiwc' ),
+				'mandar'            => __( 'Mandar cobro a mi app', 'codiwc' ),
+				'mandando'          => __( 'Mandando…', 'codiwc' ),
+				'reenviar'          => __( 'Volver a mandar', 'codiwc' ),
 			),
 		) );
 		include CODIWC_DIR . 'includes/vista-pago.php';
@@ -188,10 +214,22 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 		if ( ! $pedido || empty( $pedido['etapas'] ) || count( $pedido['etapas'] ) < 2 ) {
 			return;
 		}
+		wp_enqueue_style( 'codiwc', CODIWC_URL . 'assets/codiwc.css', array(), CODIWC_VERSION );
+		$nombres = array(
+			'pagada'     => __( 'Pagada', 'codiwc' ),
+			'por_cobrar' => __( 'Por pagar', 'codiwc' ),
+			'pendiente'  => __( 'Más adelante', 'codiwc' ),
+		);
 		echo '<section class="codiwc-resumen"><h2>' . esc_html__( 'Tus etapas de pago', 'codiwc' ) . '</h2><ol>';
 		foreach ( $pedido['etapas'] as $e ) {
-			$estado = 'pagada' === $e['estado'] ? __( 'pagada', 'codiwc' ) : ( 'por_cobrar' === $e['estado'] ? __( 'por pagar', 'codiwc' ) : __( 'más adelante', 'codiwc' ) );
-			echo '<li>' . esc_html( $e['nombre'] . ' · $' . number_format( (float) $e['monto'], 2 ) . ' · ' . $estado ) . '</li>';
+			$estado = isset( $nombres[ $e['estado'] ] ) ? $nombres[ $e['estado'] ] : $e['estado'];
+			printf(
+				'<li class="codiwc-%1$s"><b>%2$s</b><span>%3$s</span><em>%4$s</em></li>',
+				esc_attr( $e['estado'] ),
+				esc_html( $e['nombre'] ),
+				esc_html( '$' . number_format( (float) $e['monto'], 2 ) ),
+				esc_html( $estado )
+			);
 		}
 		$texto = ! empty( $pedido['liquidado'] )
 			? __( 'Ya pagaste todas las etapas. ¡Gracias!', 'codiwc' )
