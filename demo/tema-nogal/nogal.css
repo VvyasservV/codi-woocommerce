@@ -1,0 +1,481 @@
+/* Carpintería Nogal: tienda demo de Paga con CoDi.
+   Negro de taller, crema de madera clara, ámbar de aceite. */
+
+:root {
+	--n-negro: #12100e;
+	--n-negro-2: #1c1916;
+	--n-negro-3: #26211d;
+	--n-linea: #3a332c;
+	--n-crema: #f3ead9;
+	--n-crema-2: #cbbfa9;
+	--n-ambar: #d9a05b;
+	--n-ambar-claro: #e8b97c;
+	--n-nogal: #7a4a2a;
+	--n-tinta: #2a2420;
+	--n-ok: #7fbf8e;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Superficies del navegador */
+::selection { background: var(--n-ambar); color: var(--n-negro); }
+html { scrollbar-color: var(--n-linea) var(--n-negro); scroll-behavior: smooth; }
+body { caret-color: var(--n-ambar); -webkit-font-smoothing: antialiased; }
+a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--n-ambar);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+.wc-block-components-formatted-money-amount, .amount, .nogal-mueble__precio, .nogal-capitulo__pastilla { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- Encabezado ---------- */
+.nogal-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--n-negro) 88%, transparent); backdrop-filter: saturate(140%) blur(10px); }
+.nogal-header .wp-block-navigation a { color: var(--n-crema-2); text-decoration: none; transition: color 150ms ease; }
+.nogal-header .wp-block-navigation a:hover,
+.nogal-header .wp-block-navigation a[aria-current] { color: var(--n-crema); }
+.wp-block-woocommerce-customer-account { display: none; }
+.wc-block-mini-cart__button { color: var(--n-crema); }
+.wc-block-mini-cart__badge { background: var(--n-ambar) !important; color: var(--n-negro) !important; font-weight: 700; }
+
+/* ---------- Botones ---------- */
+.nogal-boton,
+.woocommerce a.button, .woocommerce button.button, .woocommerce input.button,
+.wc-block-components-button:not(.is-link),
+.wp-block-button:not(.is-style-outline) .wp-block-button__link {
+	display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+	background: var(--n-ambar) !important; color: var(--n-negro) !important;
+	border: 0 !important; border-radius: 999px !important;
+	font-weight: 600; text-decoration: none;
+	padding: .85rem 1.6rem;
+	box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 6px 18px -8px rgba(217,160,91,.55);
+	transition: transform 160ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+	.nogal-boton:hover,
+	.woocommerce a.button:hover, .woocommerce button.button:hover,
+	.wc-block-components-button:not(.is-link):hover,
+	.wp-block-button:not(.is-style-outline) .wp-block-button__link:hover {
+		background: var(--n-ambar-claro) !important;
+		box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 10px 24px -10px rgba(217,160,91,.7);
+	}
+}
+.nogal-boton:active,
+.woocommerce a.button:active, .woocommerce button.button:active,
+.wc-block-components-button:not(.is-link):active,
+.wp-block-button__link:active { transform: scale(0.97); }
+.woocommerce a.button.loading, .woocommerce button.button.loading { opacity: .7; }
+.woocommerce a.added_to_cart { color: var(--n-ambar); margin-left: .75rem; font-weight: 600; }
+
+.nogal-enlace { display: inline-flex; align-items: center; gap: .4rem; color: var(--n-crema); font-weight: 600; text-decoration: none; padding: .85rem .25rem; }
+.nogal-enlace svg { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .nogal-enlace:hover { color: var(--n-ambar); } .nogal-enlace:hover svg { transform: translateY(2px); } }
+
+/* ---------- Catálogo ---------- */
+.nogal-catalogo { padding-top: clamp(3rem, 6vw, 5rem); }
+.nogal-catalogo__titulo { font-size: clamp(1.9rem, 3.2vw, 2.6rem); margin: 0 0 1.75rem; }
+.woocommerce ul.products { gap: clamp(1.25rem, 3vw, 2.5rem); }
+.woocommerce ul.products::before, .woocommerce ul.products::after { display: none; }
+.woocommerce ul.products li.product { margin: 0 !important; width: auto !important; float: none !important; }
+.woocommerce ul.products.columns-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.woocommerce ul.products.columns-3, .woocommerce ul.products.columns-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+@media (max-width: 600px) { .woocommerce ul.products.columns-2 { grid-template-columns: 1fr; } }
+.woocommerce ul.products li.product .woocommerce-LoopProduct-link { display: block; text-decoration: none; }
+.woocommerce ul.products li.product a img { border-radius: 18px; margin: 0 0 1rem; background: #eadfca; transition: filter 300ms ease; }
+@media (hover: hover) and (pointer: fine) { .woocommerce ul.products li.product:hover a img { filter: brightness(1.04) saturate(1.05); } }
+.woocommerce ul.products li.product .woocommerce-loop-product__title { font-family: var(--wp--preset--font-family--fraunces); font-weight: 500; font-size: 1.45rem; color: var(--n-crema); padding: 0; margin: 0 0 .25rem; }
+.woocommerce ul.products li.product .price { color: var(--n-ambar) !important; font-weight: 600; font-size: 1.05rem; margin-bottom: 1rem; display: block; }
+.woocommerce ul.products li.product .codiwc-plan { display: none; }
+
+/* ---------- Ficha del producto ---------- */
+.woocommerce div.product div.images img { border-radius: 24px; background: #eadfca; }
+.woocommerce div.product .product_title { font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1.02; letter-spacing: -0.025em; margin-bottom: .5rem; }
+.woocommerce div.product p.price { color: var(--n-ambar) !important; font-weight: 600; font-size: 1.6rem; }
+.woocommerce div.product .woocommerce-product-details__short-description { color: var(--n-crema-2); font-size: 1.1rem; max-width: 46ch; }
+.woocommerce div.product .product_meta { display: none; }
+.woocommerce .woocommerce-breadcrumb, .wc-block-breadcrumbs { color: var(--n-crema-2); font-size: .9rem; }
+.woocommerce .woocommerce-breadcrumb a, .wc-block-breadcrumbs a { color: var(--n-crema-2); text-decoration: none; }
+.woocommerce .woocommerce-breadcrumb a:hover { color: var(--n-crema); }
+
+
+.woocommerce div.product form.cart { display: flex; gap: .75rem; align-items: stretch; flex-wrap: wrap; }
+.woocommerce .quantity .qty { background: var(--n-negro-2) !important; color: var(--n-crema) !important; border: 1px solid var(--n-linea) !important; border-radius: 999px; min-height: 3rem; width: 4.5rem; text-align: center; }
+.woocommerce div.product .woocommerce-tabs ul.tabs { padding: 0; margin: 0 0 1.5rem; border-bottom: 1px solid var(--n-linea); }
+.woocommerce div.product .woocommerce-tabs ul.tabs::before { display: none; }
+.woocommerce div.product .woocommerce-tabs ul.tabs li { background: none !important; border: 0 !important; margin: 0 1.5rem 0 0 !important; padding: 0 !important; }
+.woocommerce div.product .woocommerce-tabs ul.tabs li::before, .woocommerce div.product .woocommerce-tabs ul.tabs li::after { display: none !important; }
+.woocommerce div.product .woocommerce-tabs ul.tabs li a { color: var(--n-crema-2); padding: .75rem 0 !important; border-bottom: 2px solid transparent; transition: color 150ms ease, border-color 200ms ease; }
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active a { color: var(--n-crema); border-bottom-color: var(--n-ambar); }
+.woocommerce div.product .woocommerce-tabs .panel { max-width: 70ch; color: var(--n-crema-2); }
+.related.products > h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+
+/* ---------- Avisos ---------- */
+.woocommerce-message, .woocommerce-info, .wc-block-components-notice-banner {
+	background: var(--n-negro-2) !important; color: var(--n-crema) !important;
+	border: 1px solid var(--n-linea) !important; border-radius: 14px !important;
+}
+.woocommerce-message::before, .woocommerce-info::before { color: var(--n-ambar) !important; }
+.wc-block-components-notice-banner > svg { background: var(--n-ambar) !important; fill: var(--n-negro) !important; }
+.wc-block-components-notice-banner a, .woocommerce-message a:not(.button) { color: var(--n-ambar) !important; }
+.wc-block-components-notice-banner.is-error { border-color: #a5533f !important; }
+.nogal-js .wc-block-components-notice-banner { animation: nogal-sube 400ms var(--ease-out) both; }
+
+/* ---------- Carrito y checkout (bloques) ---------- */
+.wc-block-components-text-input input, .wc-block-components-text-input textarea,
+.wc-blocks-components-select .wc-blocks-components-select__select,
+.wc-block-components-combobox .components-combobox-control input,
+.wc-block-checkout select, .wc-block-components-textarea {
+	background: var(--n-negro-2) !important; color: var(--n-crema) !important;
+	border: 1px solid #4a423a !important; border-radius: 12px !important;
+	transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.wc-block-components-text-input input:focus, .wc-blocks-components-select__select:focus,
+.wc-block-components-combobox input:focus, .wc-block-components-textarea:focus {
+	border-color: var(--n-ambar) !important; box-shadow: 0 0 0 3px rgba(217,160,91,.22) !important; outline: none !important;
+}
+.wc-block-components-text-input label, .wc-blocks-components-select__label, .wc-block-components-combobox label { color: var(--n-crema-2) !important; }
+.wc-block-components-validation-error p { color: #f0a58e !important; }
+.wc-block-components-radio-control__option, .wc-block-components-radio-control-accordion-option,
+.wc-block-checkout__shipping-method-option, .wc-block-components-sidebar-layout .wc-block-components-panel,
+.wc-block-components-totals-wrapper, .wc-block-cart-items, .wc-block-cart-items td, .wc-block-cart-items th {
+	border-color: var(--n-linea) !important;
+}
+.wc-block-components-radio-control--highlight-checked .wc-block-components-radio-control-accordion-option--checked-option-highlighted,
+.wc-block-components-radio-control--highlight-checked label.wc-block-components-radio-control__option--checked-option-highlighted {
+	box-shadow: inset 0 0 0 1.5px var(--n-ambar) !important; border-radius: 14px; background: rgba(217,160,91,.06);
+}
+.wc-block-components-radio-control__input, .wc-block-components-checkbox__input { background: var(--n-negro-2) !important; border-color: #8a7d6c !important; }
+.wc-block-components-radio-control__input:checked { border-color: var(--n-ambar) !important; }
+.wc-block-components-radio-control__input:checked::before { background: var(--n-ambar) !important; }
+.wc-block-components-checkbox__input:checked { background: var(--n-ambar) !important; border-color: var(--n-ambar) !important; }
+.wc-block-components-checkbox__mark { fill: var(--n-negro) !important; }
+.wc-block-components-product-metadata, .wc-block-components-checkout-step__description, .wc-block-components-address-card { color: var(--n-crema-2); }
+.wc-block-components-checkout-step__title { font-family: var(--wp--preset--font-family--fraunces); font-weight: 500; }
+.wc-block-components-skeleton__element { background: var(--n-negro-3) !important; }
+.wc-block-cart-item__image img, .wc-block-components-order-summary-item__image img { border-radius: 10px; background: #eadfca; }
+.wc-block-components-order-summary-item__quantity { background: var(--n-ambar) !important; color: var(--n-negro) !important; border: 0 !important; box-shadow: 0 0 0 2px var(--n-negro-2) !important; }
+.wc-block-components-quantity-selector { background: var(--n-negro-2) !important; border: 1px solid #4a423a !important; border-radius: 999px !important; }
+.wc-block-components-quantity-selector::after { display: none !important; }
+.wc-block-components-quantity-selector input, .wc-block-components-quantity-selector button { color: var(--n-crema) !important; background: transparent !important; }
+.wc-block-cart-item__remove-link { color: var(--n-crema-2) !important; }
+.wc-block-components-product-name { color: var(--n-crema) !important; font-weight: 600; text-decoration: none !important; }
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value { color: var(--n-ambar); }
+.wp-block-woocommerce-checkout-order-summary-block { border: 1px solid var(--n-linea) !important; border-radius: 18px !important; background: var(--n-negro-2); }
+.wc-block-checkout__terms { color: var(--n-crema-2); font-size: .9rem; }
+.wc-block-components-checkout-place-order-button { min-height: 3.5rem; font-size: 1.1rem !important; }
+
+/* ---------- Página de pago con CoDi ---------- */
+.woocommerce ul.order_details {
+	display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; list-style: none; padding: 0; margin: 0 auto 2rem; max-width: 880px;
+	color: var(--n-crema-2);
+}
+.woocommerce ul.order_details li { border: 0 !important; padding: 0 !important; margin: 0 !important; font-size: .78rem; letter-spacing: .02em; }
+.woocommerce ul.order_details li strong { display: block; margin-top: .2rem; font-size: 1.05rem; color: var(--n-crema); font-weight: 600; letter-spacing: 0; }
+
+/* Tabla de pedido y resumen de etapas en "gracias" */
+.woocommerce table.shop_table { border-color: var(--n-linea) !important; border-radius: 14px; }
+.woocommerce table.shop_table td, .woocommerce table.shop_table th { border-color: var(--n-linea) !important; }
+
+/* ---------- Movimiento reducido (resto del sitio) ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.nogal-js .wc-block-components-notice-banner { animation: nogal-aparece 150ms ease both; }
+	.nogal-boton:active, .wp-block-button__link:active, .woocommerce a.button:active, .woocommerce button.button:active, .wc-block-components-button:not(.is-link):active { transform: none; }
+}
+@keyframes nogal-aparece { from { opacity: 0; } }
+
+/* ---------- Ajustes tras revisar ---------- */
+/* Ficha en plantilla de bloques */
+.wp-block-woocommerce-product-price, .wc-block-components-product-price { color: var(--n-ambar) !important; font-weight: 600; }
+.single-product .wp-block-woocommerce-product-price { font-size: 1.6rem !important; }
+.wp-block-woocommerce-product-meta, .single-product .wp-block-post-terms { display: none; }
+.woocommerce div.product form.cart .quantity { margin: 0 !important; }
+.wp-block-woocommerce-related-products .wc-block-components-product-name,
+.wp-block-woocommerce-related-products .wp-block-post-title a { color: var(--n-crema) !important; font-family: var(--wp--preset--font-family--fraunces); text-decoration: none; }
+.wp-block-woocommerce-related-products img { border-radius: 18px; }
+
+/* Catálogo: fotos más bajas para ver nombre y precio sin bajar tanto */
+.woocommerce ul.products li.product a img { aspect-ratio: 4 / 3; object-fit: cover; object-position: center 60%; }
+
+/* Encabezado en móvil: una sola línea; el carrito queda en el ícono */
+.nogal-header .wp-block-site-title { white-space: nowrap; }
+@media (max-width: 600px) {
+	.nogal-header .wp-block-site-title { font-size: 1.2rem !important; }
+	.nogal-header .wp-block-navigation { gap: 1rem !important; font-size: .95rem; }
+	.nogal-header .wp-block-navigation-item:nth-child(n+3) { display: none; }
+	.nogal-header > .wp-block-group > .wp-block-group { gap: 1rem !important; }
+}
+.nogal-header .wp-block-navigation__container, .nogal-header .wp-block-navigation { flex-wrap: nowrap !important; }
+.wc-blocks-components-select__container, .wc-blocks-components-select { background: transparent !important; border-radius: 12px; }
+.wc-block-components-notice-banner a.button, .wc-block-components-notice-banner .wc-forward, .woocommerce-message a.button {
+	background: transparent !important; color: var(--n-ambar) !important; box-shadow: none !important; padding: .25rem .5rem !important; text-decoration: underline; text-underline-offset: .2em;
+}
+.nogal-header .wp-block-navigation-item__content { white-space: nowrap; }
+.woocommerce-order-pay .woocommerce, .woocommerce-order-pay main .wp-block-post-content > .woocommerce { max-width: 880px; margin-inline: auto !important; }
+
+/* ---------- Paga con CoDi (plugin) en tema oscuro ----------
+   El plugin pinta la página de pago, el resumen y el aviso del producto; aquí solo
+   cambio sus variables. Contrastes sobre #1c1916: tinta 14.7:1, tenue 9.6:1,
+   acento 8.1:1, ámbar 8.7:1; acento y ámbar sobre sus fondos suaves 6.6:1 y 7.3:1. */
+.codiwc-pago, .codiwc-resumen, .codiwc-plan {
+	--cw-tinta: #f3ead9;
+	--cw-papel: #1c1916;
+	--cw-crema: #26211d;
+	--cw-linea: #3a332c;
+	--cw-tenue: #cbbfa9;
+	--cw-acento: #7fbf8e;
+	--cw-acento-suave: #1d2e22;
+	--cw-ambar: #e3ad66;
+	--cw-ambar-suave: #33261a;
+}
+.woocommerce ul.order_details::before, .woocommerce ul.order_details::after { display: none !important; }
+
+/* Encabezado en celular: título, Muebles, Cómo pagar y el carrito caben en una línea desde 360 px */
+@media (max-width: 600px) {
+	.nogal-header { padding-left: 1rem !important; padding-right: 1rem !important; }
+	.nogal-header .wp-block-site-title { font-size: 1.05rem !important; }
+	.nogal-header .wp-block-navigation { font-size: .9rem; gap: .85rem !important; }
+	.nogal-header > .wp-block-group > .wp-block-group { gap: .6rem !important; }
+	.nogal-header .wc-block-mini-cart__button { padding: .4rem !important; }
+}
+
+/* =====================================================================
+   Portada v3 · scroll (Figma "Portada v3 · scroll", nodos 5:61 a 5:136)
+   Terracota oscurecida a #9E4924 para que el texto crema pase AA (5.1:1)
+   y el mostaza gigante pase 3:1. Solo transform y opacity en lo animado.
+   ===================================================================== */
+:root {
+	--n-terra: #9e4924; --n-terra-txt: #873e1f; --n-crema-v3: #f3ead9; --n-nogal-v3: #2a1a12;
+	--n-mostaza: #e3ad66; --n-tenue: #cbbfa9; --n-curva: cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes nogal-sube { from { opacity: 0; transform: translateY(12px); } }
+
+body.home { background: var(--n-nogal-v3); }
+body.home main.wp-block-group { margin-top: 0 !important; }
+body.home .wp-block-post-content > * { margin-block: 0 !important; }
+/* En la portada el encabezado va encima del hero, sin fondo */
+body.home header.wp-block-template-part { position: absolute; top: 0; left: 0; right: 0; z-index: 60; }
+body.home .nogal-header { position: static; background: transparent; backdrop-filter: none; border-bottom-color: rgba(243,234,217,.22) !important; }
+body.home .nogal-header .wp-block-navigation a { color: var(--n-crema-v3); }
+body.admin-bar.home header.wp-block-template-part { top: var(--wp-admin--admin-bar--height, 0px); }
+
+.nogal-gigante { font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; text-transform: uppercase; letter-spacing: -0.045em; line-height: .86; margin: 0; text-wrap: balance; }
+.nogal-boton--crema { background: var(--n-crema-v3) !important; color: var(--n-nogal-v3) !important; box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+.nogal-boton--nogal { background: var(--n-nogal-v3) !important; color: var(--n-crema-v3) !important; box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+@media (hover: hover) and (pointer: fine) {
+	.nogal-boton--crema:hover { background: #fff8ea !important; }
+	.nogal-boton--nogal:hover { background: #3a2619 !important; }
+}
+.nogal-heroe, .nogal-historia, .nogal-franja, .nogal-coleccion, .nogal-cierre, .nogal-faq { margin-inline: calc(50% - 50vw) !important; max-width: none !important; width: auto; }
+
+/* ---------- 1 · Hero terracota (fijo mientras la mesa se encoge) ---------- */
+.nogal-heroe { position: relative; height: 175vh; background: var(--n-terra); color: var(--n-crema-v3); }
+.nogal-heroe__pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; display: grid; place-items: center; }
+.nogal-heroe__titulos { position: absolute; inset: 0; margin: 0; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: clamp(8rem, 19vh, 11.5rem) 0 clamp(1.5rem, 5vh, 3rem); font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; text-transform: uppercase; letter-spacing: -0.05em; line-height: .85; pointer-events: none; }
+.nogal-heroe__t1 { grid-row: 1; font-size: clamp(3.4rem, 10.6vw, 11.5rem); color: var(--n-crema-v3); white-space: nowrap; }
+.nogal-heroe__t2 { grid-row: 3; font-size: clamp(2.2rem, 7.2vw, 7.8rem); color: var(--n-mostaza); white-space: nowrap; }
+.nogal-heroe__t1, .nogal-heroe__t2 { display: block; }
+.nogal-heroe__t1 > span, .nogal-heroe__t2 > span { display: inline-block; }
+.nogal-heroe__foto { position: relative; z-index: 2; width: min(64vw, 1000px); margin: 3vh 0 0 14vw; }
+.nogal-heroe__mesa { display: block; width: 100%; height: auto; transform-origin: 50% 60%; }
+.nogal-heroe__lado { position: absolute; z-index: 3; left: clamp(1.25rem, 4.5vw, 4rem); top: 38%; max-width: 19rem; display: grid; gap: 1.5rem; justify-items: start; }
+.nogal-heroe__lado p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--n-crema-v3); }
+.nogal-heroe__desliza { position: absolute; z-index: 3; right: clamp(1.25rem, 4.5vw, 4rem); bottom: 1.5rem; color: var(--n-crema-v3); font-size: .9rem; font-weight: 600; text-decoration: none; }
+/* Entrada al cargar */
+.nogal-js .nogal-heroe__t1 > span, .nogal-js .nogal-heroe__t2 > span { animation: nogal-palabra 720ms var(--n-curva) both; }
+.nogal-js .nogal-heroe__t1 > span + span { animation-delay: 70ms; }
+.nogal-js .nogal-heroe__t2 > span { animation-delay: 220ms; }
+.nogal-js .nogal-heroe__t2 > span + span { animation-delay: 290ms; }
+.nogal-js .nogal-heroe__foto { animation: nogal-mesa-entra 900ms var(--n-curva) 120ms both; }
+.nogal-js .nogal-heroe__lado, .nogal-js .nogal-heroe__desliza { animation: nogal-sube 420ms var(--n-curva) 520ms both; }
+@keyframes nogal-palabra { from { opacity: 0; transform: translateY(.3em); } }
+@keyframes nogal-mesa-entra { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+
+/* ---------- 2 · Historia fija ---------- */
+.nogal-historia { position: relative; height: 320vh; background: var(--n-nogal-v3); color: var(--n-crema-v3); scroll-margin-top: 0; }
+.nogal-historia__pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; max-width: 1312px; margin-inline: auto; padding: clamp(4rem, 9vh, 6rem) clamp(1.25rem, 4.5vw, 4rem) clamp(1.5rem, 5vh, 3rem); box-sizing: border-box; display: grid; grid-template-columns: 4px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: clamp(1.5rem, 4vw, 3.5rem); }
+.nogal-historia__riel { grid-column: 1; grid-row: 1 / 4; position: relative; width: 4px; border-radius: 2px; background: rgba(243,234,217,.14); overflow: hidden; margin-block: 2vh; }
+.nogal-historia__riel i { position: absolute; inset: 0; border-radius: inherit; background: var(--n-mostaza); transform-origin: center top; transform: scaleY(var(--riel, 0)); }
+.nogal-historia__titulo { grid-column: 2; margin: 0 0 1rem; font-family: var(--wp--preset--font-family--fraunces); font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; color: var(--n-mostaza); }
+.nogal-historia__capitulos { grid-column: 2; list-style: none; margin: 0; padding: 0; display: grid; min-height: 0; }
+.nogal-capitulo { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; min-height: 0; opacity: 0; transition: opacity 420ms var(--n-curva); }
+.nogal-historia[data-capitulo="0"] .nogal-capitulo:nth-child(1),
+.nogal-historia[data-capitulo="1"] .nogal-capitulo:nth-child(2),
+.nogal-historia[data-capitulo="2"] .nogal-capitulo:nth-child(3) { opacity: 1; }
+.nogal-capitulo__texto { transform: translateY(18px); transition: transform 520ms var(--n-curva); }
+.nogal-historia[data-capitulo="0"] .nogal-capitulo:nth-child(1) .nogal-capitulo__texto,
+.nogal-historia[data-capitulo="1"] .nogal-capitulo:nth-child(2) .nogal-capitulo__texto,
+.nogal-historia[data-capitulo="2"] .nogal-capitulo:nth-child(3) .nogal-capitulo__texto { transform: none; }
+.nogal-capitulo__num { display: block; font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; font-size: clamp(5rem, 11vw, 10rem); line-height: .85; letter-spacing: -0.05em; color: var(--n-mostaza); }
+.nogal-capitulo__nombre { margin: .9rem 0 1rem; font-family: var(--wp--preset--font-family--fraunces); font-weight: 400; font-size: clamp(2.4rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -0.02em; color: var(--n-crema-v3); }
+.nogal-capitulo__pastilla { display: inline-block; margin: 0 0 1.1rem; padding: .55rem 1.1rem; border-radius: 999px; background: var(--n-mostaza); color: var(--n-nogal-v3); font-weight: 700; font-size: 1rem; }
+.nogal-capitulo__frase { margin: 0; max-width: 40ch; color: var(--n-tenue); font-size: 1.05rem; line-height: 1.55; }
+.nogal-capitulo__foto { margin: 0; height: min(70svh, 700px); border-radius: 22px; overflow: hidden; background: #3a271c; justify-self: end; width: 100%; max-width: 560px; }
+.nogal-capitulo__foto img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 1200ms var(--n-curva); }
+.nogal-historia[data-capitulo="0"] .nogal-capitulo:nth-child(1) img,
+.nogal-historia[data-capitulo="1"] .nogal-capitulo:nth-child(2) img,
+.nogal-historia[data-capitulo="2"] .nogal-capitulo:nth-child(3) img { transform: scale(1); }
+.nogal-historia__pastillas { grid-column: 2; list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.nogal-historia__pastillas li { padding: .45rem .9rem; border-radius: 999px; background: rgba(243,234,217,.1); color: var(--n-tenue); font-size: .85rem; font-weight: 600; transition: background-color 300ms ease, color 300ms ease; }
+.nogal-historia[data-capitulo="0"] .nogal-historia__pastillas li:nth-child(1),
+.nogal-historia[data-capitulo="1"] .nogal-historia__pastillas li:nth-child(2),
+.nogal-historia[data-capitulo="2"] .nogal-historia__pastillas li:nth-child(3) { background: var(--n-crema-v3); color: var(--n-nogal-v3); }
+
+/* ---------- 3 · Franja mostaza que corre con el scroll ---------- */
+.nogal-franja { background: var(--n-mostaza); color: var(--n-nogal-v3); overflow: hidden; padding: clamp(1.75rem, 4vw, 3rem) 0; }
+.nogal-franja__fila { margin: 0; white-space: nowrap; font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; line-height: 1; }
+.nogal-franja__fila span { display: inline-block; }
+.nogal-franja__fila--1 { font-size: clamp(3rem, 8.2vw, 7.4rem); }
+.nogal-franja__fila--2 { font-size: clamp(2rem, 5.4vw, 4.9rem); font-style: italic; font-weight: 600; color: var(--n-terra-txt); margin-top: .2em; }
+.nogal-franja__fila--2 span { transform: translateX(-30%); }
+
+/* ---------- 4 · Nuestros muebles ---------- */
+.nogal-coleccion { background: var(--n-crema-v3); color: var(--n-nogal-v3); padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 4.5vw, 4rem); scroll-margin-top: 0; }
+.nogal-coleccion > * { max-width: 1312px; margin-inline: auto !important; }
+.nogal-coleccion .nogal-gigante { color: var(--n-nogal-v3); font-size: clamp(3rem, 9.6vw, 9.2rem); margin-bottom: clamp(2rem, 4vw, 3rem) !important; }
+.nogal-muebles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+.nogal-mueble { display: block; color: var(--n-nogal-v3); text-decoration: none; border-radius: 18px; transition: transform 200ms var(--n-curva); }
+.nogal-mueble:active { transform: scale(.98); }
+.nogal-mueble__foto { display: block; aspect-ratio: 640 / 400; border-radius: 18px; overflow: hidden; background: #e6d9c2; }
+.nogal-mueble__foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--n-curva); }
+.nogal-mueble__pie { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; margin-top: .9rem; }
+.nogal-mueble__nombre { font-family: var(--wp--preset--font-family--fraunces); font-weight: 600; font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.1; }
+.nogal-mueble__precio { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; font-size: 1.05rem; }
+.nogal-chip { padding: .3rem .75rem; border-radius: 999px; background: var(--n-nogal-v3); color: var(--n-mostaza); font-size: .85rem; font-weight: 700; transition: background-color 200ms ease, color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+	.nogal-mueble:hover { transform: translateY(-2px); }
+	.nogal-mueble:hover .nogal-mueble__foto img { transform: scale(1.03); }
+	.nogal-mueble:hover .nogal-chip { background: var(--n-terra); color: var(--n-crema-v3); }
+}
+
+/* ---------- 5 · Cierre terracota ---------- */
+.nogal-cierre { background: var(--n-terra); color: var(--n-crema-v3); padding: clamp(4rem, 8vw, 6.5rem) clamp(1.25rem, 4.5vw, 4rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; overflow: hidden; }
+.nogal-cierre__texto { display: grid; gap: 2.5rem; justify-items: start; }
+.nogal-cierre .nogal-gigante { color: var(--n-crema-v3); font-size: clamp(3rem, 8.4vw, 8.6rem); }
+.nogal-cierre__foto { margin: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); transform: rotate(6deg); max-width: 460px; justify-self: center; }
+.nogal-cierre__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Preguntas sobre nogal ---------- */
+.nogal-faq { background: var(--n-nogal-v3); padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 4.5vw, 4rem) 1rem; scroll-margin-top: 0; }
+.nogal-faq > * { max-width: 1312px; margin-inline: auto !important; }
+.nogal-faq h2 { margin-bottom: 1rem !important; font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; font-size: clamp(2.2rem, 5vw, 4rem); color: var(--n-crema-v3); }
+.nogal-faq details { border-bottom: 1px solid rgba(243,234,217,.16); }
+.nogal-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.35rem 0; font-weight: 600; font-size: 1.15rem; color: var(--n-crema-v3); }
+.nogal-faq summary::-webkit-details-marker { display: none; }
+.nogal-faq__mas { position: relative; flex: none; width: 16px; height: 16px; color: var(--n-mostaza); transition: transform 200ms var(--n-curva); }
+.nogal-faq__mas::before, .nogal-faq__mas::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; border-radius: 2px; background: currentColor; }
+.nogal-faq__mas::after { transform: rotate(90deg); }
+.nogal-faq details[open] .nogal-faq__mas { transform: rotate(45deg); }
+.nogal-faq__resp p { margin: 0 0 1.35rem; color: var(--n-tenue); max-width: 65ch; }
+.nogal-js .nogal-faq details[open] .nogal-faq__resp { animation: nogal-sube-4 200ms var(--n-curva) both; }
+@keyframes nogal-sube-4 { from { opacity: 0; transform: translateY(-4px); } }
+@media (hover: hover) and (pointer: fine) { .nogal-faq summary:hover { color: var(--n-mostaza); } }
+body.home footer.wp-block-template-part > .wp-block-group { margin-top: 0 !important; background: var(--n-nogal-v3); border-top-color: rgba(243,234,217,.16) !important; }
+
+/* Aparece al entrar en pantalla (lo dispara portada.js) */
+.nogal-anima .nogal-revela { opacity: 0; transform: translateY(28px); transition: opacity 600ms var(--n-curva), transform 700ms var(--n-curva); }
+.nogal-anima .nogal-revela.is-visible { opacity: 1; transform: none; }
+.nogal-anima .nogal-muebles > li:nth-child(2) { transition-delay: 90ms; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 781px) {
+	.nogal-heroe { height: 150vh; }
+	.nogal-heroe__pin { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1rem; padding: 5rem 1.25rem 3rem; box-sizing: border-box; }
+	.nogal-heroe__t1 { font-size: 17vw; white-space: normal; line-height: .84; }
+	.nogal-heroe__t2 { font-size: 10.6vw; white-space: normal; margin-top: .15em; }
+	.nogal-heroe__t1 > span, .nogal-heroe__t2 > span { display: block; white-space: nowrap; }
+	.nogal-heroe__foto { width: 100%; margin: -1.25rem 0 0; order: 0; }
+	.nogal-heroe__titulos { display: contents; }
+	.nogal-heroe__t1 { order: -1; }
+	.nogal-heroe__t2 { order: 1; }
+	.nogal-heroe__lado { position: static; order: 2; max-width: none; gap: 1rem; }
+	.nogal-heroe__desliza { display: none; }
+	.nogal-historia { height: 300vh; }
+	.nogal-historia__pin { padding: 4.25rem 1.25rem 1.25rem; column-gap: 1rem; }
+	.nogal-historia__titulo { margin-bottom: .75rem; }
+	.nogal-capitulo { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; gap: 1rem; }
+	.nogal-capitulo__foto { order: -1; height: 36svh; max-width: none; justify-self: stretch; border-radius: 16px; }
+	.nogal-capitulo__num { font-size: 3.6rem; display: inline-block; margin-right: .5rem; }
+	.nogal-capitulo__nombre { display: inline-block; font-size: 2.1rem; margin: 0 0 .75rem; }
+	.nogal-capitulo__pastilla { font-size: .92rem; margin-bottom: .75rem; }
+	.nogal-capitulo__frase { font-size: .98rem; }
+	.nogal-historia__pastillas { margin-top: .75rem; gap: .4rem; }
+	.nogal-historia__pastillas li { font-size: .75rem; padding: .35rem .7rem; }
+	.nogal-franja__fila--1 { font-size: 13vw; }
+	.nogal-franja__fila--2 { font-size: 8.5vw; }
+	.nogal-muebles { grid-template-columns: 1fr; }
+	.nogal-cierre { grid-template-columns: 1fr; }
+	.nogal-cierre__foto { max-width: 78%; }
+}
+
+/* ---------- Movimiento reducido: sin sticky largo, sin parallax, solo fundidos ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.nogal-heroe, .nogal-historia { height: auto; }
+	.nogal-heroe__pin, .nogal-historia__pin { position: relative; height: auto; min-height: 0; }
+	.nogal-heroe__pin { min-height: 100svh; }
+	.nogal-historia__capitulos { gap: 4rem; }
+	.nogal-capitulo { grid-area: auto; opacity: 1 !important; transition: none; }
+	.nogal-capitulo__texto, .nogal-capitulo__foto img { transform: none !important; transition: none; }
+	.nogal-capitulo__foto { height: 60svh; }
+	.nogal-historia__riel, .nogal-historia__pastillas { display: none; }
+	.nogal-historia__pin { grid-template-columns: minmax(0, 1fr); }
+	.nogal-historia__titulo, .nogal-historia__capitulos { grid-column: 1; }
+	.nogal-js .nogal-heroe__t1 > span, .nogal-js .nogal-heroe__t2 > span, .nogal-js .nogal-heroe__foto, .nogal-js .nogal-heroe__lado, .nogal-js .nogal-heroe__desliza { animation: nogal-aparece 150ms ease both; }
+	.nogal-anima .nogal-revela { transform: none; transition: opacity 150ms ease; }
+	.nogal-franja__fila--2 span { transform: none; }
+	.nogal-cierre__foto { transform: none; }
+	.nogal-faq__mas, .nogal-mueble__foto img, .nogal-mueble { transition: none; }
+	.nogal-mueble:active { transform: none; }
+	.nogal-js .nogal-faq details[open] .nogal-faq__resp { animation: nogal-aparece 150ms ease both; }
+}
+
+/* Foco visible con teclado: mostaza sobre terracota y nogal (3:1), nogal sobre crema */
+body.home a:focus-visible, body.home summary:focus-visible, body.home button:focus-visible { outline: 3px solid var(--n-mostaza); outline-offset: 4px; border-radius: 8px; }
+body.home .nogal-coleccion a:focus-visible { outline-color: var(--n-nogal-v3); outline-offset: 6px; border-radius: 20px; }
+
+/* A 320 px solo caben el título, Muebles y el carrito */
+@media (max-width: 379px) {
+	.nogal-header .wp-block-navigation-item:nth-child(n+2) { display: none; }
+}
+
+/* =====================================================================
+   Resto de la tienda con la paleta de la portada v3: nogal oscuro de fondo,
+   mostaza para precios y botones, títulos de página en Fraunces Black.
+   Contrastes sobre #2a1a12: crema 14:1, tenue 9.2:1, mostaza 8.3:1;
+   sobre #3a271c: crema 11.6:1, mostaza 6.9:1, verde 6.6:1.
+   ===================================================================== */
+:root {
+	--n-negro: #2a1a12; --n-negro-2: #3a271c; --n-negro-3: #4a3324; --n-linea: #5b4333;
+	--n-ambar: #e3ad66; --n-ambar-claro: #ecc088;
+}
+.codiwc-pago, .codiwc-resumen, .codiwc-plan { --cw-papel: #3a271c; --cw-crema: #4a3324; --cw-linea: #5b4333; --cw-acento-suave: #24331f; --cw-ambar-suave: #4a3220; }
+html { scrollbar-color: var(--n-linea) var(--n-negro); }
+
+/* Títulos de página: el mismo gesto que la portada, en tamaño de página interior */
+body:not(.home) h1.wp-block-post-title, body:not(.home) .wp-block-query-title, body:not(.home) h1.page-title,
+.woocommerce div.product .product_title, .single-product h1.wp-block-post-title {
+	font-family: var(--wp--preset--font-family--fraunces); font-weight: 900; text-transform: uppercase;
+	letter-spacing: -0.04em; line-height: .9; text-wrap: balance;
+}
+body:not(.home) h1.wp-block-post-title, body:not(.home) .wp-block-query-title { font-size: clamp(2.6rem, 6vw, 5rem) !important; }
+.woocommerce div.product .product_title, .single-product h1.wp-block-post-title { font-size: clamp(2.6rem, 5.4vw, 4.6rem) !important; margin-bottom: .75rem; }
+.related.products > h2, .wc-block-components-title, .wp-block-woocommerce-cart h2, .wc-block-cart__totals-title {
+	font-family: var(--wp--preset--font-family--fraunces) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: -0.03em;
+}
+
+/* Catálogo: tarjetas como las de la portada, con lo que se paga hoy */
+.woocommerce ul.products li.product .woocommerce-loop-product__title { font-weight: 600; }
+.woocommerce ul.products li.product .woocommerce-LoopProduct-link { border-radius: 18px; transition: transform 200ms var(--ease-out); }
+.woocommerce ul.products li.product a img { transition: transform 500ms var(--ease-out); }
+.woocommerce ul.products li.product a:has(img) { overflow: visible; }
+.nogal-loop-chip { display: inline-block; margin: -.4rem 0 1rem; padding: .3rem .75rem; border-radius: 999px; background: var(--n-mostaza); color: var(--n-nogal-v3); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+	.woocommerce ul.products li.product .woocommerce-LoopProduct-link:hover { transform: translateY(-2px); }
+}
+
+/* Ficha: la foto sobre su terracota y el plan de etapas a la vista */
+.woocommerce div.product div.images img { border-radius: 22px; background: var(--n-terra); }
+.woocommerce div.product p.price { font-size: 1.8rem; }
+/* Orden del catálogo y demás selects nativos en la paleta oscura */
+body:not(.home) main select { background-color: var(--n-negro-2); color: var(--n-crema); border: 1px solid var(--n-linea); border-radius: 999px; padding: .45rem 2rem .45rem .9rem; font: inherit; font-size: .9rem; }
+.wp-block-woocommerce-related-products h2, section.related h2 { font-family: var(--wp--preset--font-family--fraunces) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: -0.03em; }
