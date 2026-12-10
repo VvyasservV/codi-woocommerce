@@ -154,10 +154,15 @@ class Codiwc_Etapas {
 		if ( ! $plan ) {
 			return;
 		}
-		$partes = array();
-		foreach ( $plan as $e ) {
-			$partes[] = esc_html( $e['nombre'] ) . ' ' . esc_html( rtrim( rtrim( number_format( $e['pct'], 2 ), '0' ), '.' ) ) . '%';
+		wp_enqueue_style( 'codiwc', CODIWC_URL . 'assets/codiwc.css', array(), CODIWC_VERSION );
+		$precio = (float) wc_get_price_to_display( $product );
+		$montos = $precio > 0 ? self::montos( $precio, $plan ) : array();
+		echo '<p class="codiwc-plan"><strong>' . esc_html__( 'Págalo por etapas con CoDi:', 'codiwc' ) . '</strong>';
+		foreach ( array_values( $plan ) as $i => $e ) {
+			$pct   = rtrim( rtrim( number_format( $e['pct'], 2 ), '0' ), '.' ) . '%';
+			$monto = isset( $montos[ $i ]['monto'] ) ? ' · $' . number_format( (float) $montos[ $i ]['monto'], 2 ) : '';
+			echo '<span>' . esc_html( $e['nombre'] . ' ' . $pct . $monto ) . '</span>';
 		}
-		echo '<p class="codiwc-plan">' . esc_html__( 'Paga por etapas con CoDi:', 'codiwc' ) . ' ' . implode( ' · ', $partes ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- ya escapado arriba
+		echo '</p>';
 	}
 }
