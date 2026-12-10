@@ -73,5 +73,26 @@ foreach ( array( 2, 3 ) as $n ) {
 revisar( 'processing' === $order->estado && $ref === $order->completado, 'al liquidar llama a payment_complete' );
 revisar( 3 === count( $order->notas ), 'una nota por etapa pagada' );
 
+echo "\nCambio de backend\n";
+$GLOBALS['opciones'] = array();
+$whsec = 'whsec_' . base64_encode( random_bytes( 24 ) );
+revisar( 'registrada' === Codiwc_Api::conectar_tienda( $url, 'Nogal', 'sk_prueba', $whsec, '' ), 'la primera vez registra la tienda' );
+revisar( $url === get_option( 'codiwc_api_url_registro' ), 'guarda la URL con la que se registró' );
+revisar( 'actualizada' === Codiwc_Api::conectar_tienda( $url, 'Nogal', 'sk_otra', '', '' ), 'con el mismo backend solo actualiza las llaves' );
+$viejo = get_option( 'codiwc_token' );
+$otra  = str_replace( '127.0.0.1', 'localhost', $url );
+revisar( Codiwc_Api::cambio_de_backend( $otra ) && ! Codiwc_Api::cambio_de_backend( $url . '/' ), 'detecta que cambió la URL del backend' );
+revisar( 'registrada' === Codiwc_Api::conectar_tienda( $otra, 'Nogal', 'sk_prueba', '', '' ) && $viejo !== get_option( 'codiwc_token' ), 'si cambió la URL vuelve a registrar y cambia el token' );
+// Instalación vieja: token de otro backend y sin URL de registro guardada
+$GLOBALS['opciones'] = array( 'codiwc_token' => 'tienda-x.no-existe' );
+revisar( 'registrada' === Codiwc_Api::conectar_tienda( $url, 'Nogal', 'sk_prueba', '', '' ) && 'tienda-x.no-existe' !== get_option( 'codiwc_token' ), 'si el backend responde 401 vuelve a registrar' );
+$GLOBALS['opciones'] = array( 'codiwc_token' => 'tienda-x.no-existe' );
+try {
+	Codiwc_Api::conectar_tienda( $url, 'Nogal', '', $whsec, '' );
+	revisar( false, 'sin API key no puede volver a registrar y lo dice' );
+} catch ( Exception $e ) {
+	revisar( false !== strpos( $e->getMessage(), 'API key' ), 'sin API key no puede volver a registrar y lo dice' );
+}
+
 echo $GLOBALS['fallas'] ? "\n{$GLOBALS['fallas']} pruebas fallaron\n" : "\nTodo bien\n";
 exit( $GLOBALS['fallas'] ? 1 : 0 );

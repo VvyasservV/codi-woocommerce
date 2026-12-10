@@ -104,31 +104,16 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			WC_Admin_Settings::add_error( __( 'CoDi: el plan de etapas general no es válido, regresé al de 30/40/30.', 'codiwc' ) );
 			$this->update_option( 'plan_default', Codiwc_Etapas::PLAN_DEFAULT );
 		}
-		if ( ! $this->get_option( 'api_url' ) || ( ! $key && ! $secret ) ) {
+		$url = $this->get_option( 'api_url' );
+		if ( ! $url || ( ! $key && ! $secret && ! Codiwc_Api::cambio_de_backend( $url ) ) ) {
 			return $ok;
 		}
 		$aviso = rest_url( 'codiwc/v1/aviso' );
 		$aviso = 0 === strpos( $aviso, 'https://' ) ? $aviso : '';
 		try {
-			if ( ! get_option( 'codiwc_token' ) ) {
-				if ( ! $key ) {
-					throw new Exception( __( 'Primero escribe la API key de pey.', 'codiwc' ) );
-				}
-				$r = ( new Codiwc_Api( $this->get_option( 'api_url' ) ) )->registrar_tienda( get_bloginfo( 'name' ), $key, $secret, $aviso, $codigo );
-				update_option( 'codiwc_token', $r['token'], false );
-				update_option( 'codiwc_aviso_secreto', $r['aviso_secreto'], false );
-				update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
+			if ( 'registrada' === Codiwc_Api::conectar_tienda( $url, get_bloginfo( 'name' ), $key, $secret, $aviso, $codigo ) ) {
 				WC_Admin_Settings::add_message( __( 'CoDi: tienda conectada. Ahora crea el webhook en pey con la URL que aparece abajo.', 'codiwc' ) );
 			} else {
-				$cambios = array( 'aviso_url' => $aviso );
-				if ( $key ) {
-					$cambios['pey_api_key'] = $key;
-				}
-				if ( $secret ) {
-					$cambios['webhook_secret'] = $secret;
-				}
-				$r = Codiwc_Api::desde_ajustes()->actualizar_tienda( $cambios );
-				update_option( 'codiwc_webhook_url', $r['webhook_url'], false );
 				WC_Admin_Settings::add_message( __( 'CoDi: llaves actualizadas.', 'codiwc' ) );
 			}
 		} catch ( Exception $e ) {
