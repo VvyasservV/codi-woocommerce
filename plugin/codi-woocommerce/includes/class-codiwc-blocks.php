@@ -28,6 +28,8 @@ final class Codiwc_Blocks extends AbstractPaymentMethodType {
 		return array(
 			'title'       => isset( $this->settings['title'] ) ? $this->settings['title'] : __( 'Paga con CoDi', 'codiwc' ),
 			'description' => isset( $this->settings['description'] ) ? $this->settings['description'] : '',
+			'icon'        => CODIWC_URL . 'assets/codi.svg',
+			'siguiente'   => __( 'Al confirmar verás un código QR para pagar desde la app de tu banco, o te mandamos el cobro a tu celular.', 'codiwc' ),
 			'supports'    => array( 'products' ),
 		);
 	}

@@ -5,10 +5,19 @@
 	if (!reg || !window.wp || !window.wp.element) { return; }
 	var el = window.wp.element.createElement;
 	var titulo = datos.title || 'Paga con CoDi';
-	var Contenido = function () { return el('p', null, datos.description || ''); };
+	var Etiqueta = el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px', width: '100%' } },
+		el('span', null, titulo),
+		datos.icon ? el('img', { src: datos.icon, alt: '', height: 22, style: { marginLeft: 'auto', height: '22px', width: 'auto' } }) : null
+	);
+	var Contenido = function () {
+		return el('div', null,
+			datos.description ? el('p', { style: { margin: '0 0 6px' } }, datos.description) : null,
+			datos.siguiente ? el('p', { style: { margin: 0, fontSize: '.9em', opacity: 0.75 } }, datos.siguiente) : null
+		);
+	};
 	reg.registerPaymentMethod({
 		name: 'codiwc',
-		label: el('span', null, titulo),
+		label: Etiqueta,
 		ariaLabel: titulo,
 		content: el(Contenido),
 		edit: el(Contenido),
