@@ -1,23 +1,153 @@
-.codiwc-pago{max-width:420px;margin:1.5rem auto;padding:1.5rem;border-radius:16px;background:#111;color:#f5efe3;text-align:center;font-size:15px}
-.codiwc-pago h2{color:#f5efe3;margin:0 0 .25rem;font-size:1.5rem}
-.codiwc-etapa{color:#e8b04a;font-weight:600;margin:0 0 1rem}
-.codiwc-qr{background:#f5efe3;border-radius:12px;padding:12px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:#111}
-.codiwc-qr img{display:block;max-width:100%;height:auto}
-.codiwc-qr code{word-break:break-all;font-size:11px}
-.codiwc-estado{margin:1rem 0 .5rem;font-weight:600}
-.codiwc-pasos{text-align:left;margin:0 0 1rem 1.25rem;opacity:.85}
-.codiwc-push{text-align:left;margin:0 0 1rem}
-.codiwc-push summary{cursor:pointer;color:#e8b04a}
-.codiwc-push form{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
-.codiwc-push label{width:100%}
-.codiwc-push input{flex:1;min-width:0;padding:.5rem;border-radius:8px;border:0}
-.codiwc-lista{list-style:none;margin:0;padding:0;display:flex;gap:.25rem;flex-wrap:wrap;justify-content:center}
-.codiwc-lista li{padding:.25rem .6rem;border-radius:999px;background:#2a2a2a;font-size:13px}
-.codiwc-lista li.codiwc-pagada{background:#2e6b3f}
-.codiwc-lista li.codiwc-por_cobrar{background:#e8b04a;color:#111}
-.codiwc-cargando{width:32px;height:32px;border:3px solid #ccc;border-top-color:#111;border-radius:50%;animation:codiwc-gira 1s linear infinite}
-.codiwc-palomita{font-size:96px;color:#2e6b3f;animation:codiwc-entra .4s ease-out}
-.codiwc-plan{font-size:.9em;opacity:.85}
-@keyframes codiwc-gira{to{transform:rotate(360deg)}}
-@keyframes codiwc-entra{from{transform:scale(.4);opacity:0}}
-@media (prefers-reduced-motion:reduce){.codiwc-cargando,.codiwc-palomita{animation:none}}
+/* Paga con CoDi: página de pago, resumen de etapas y aviso en el producto.
+   Diseño en Figma: "Paga con CoDi — rediseño página de pago". Usa la fuente del tema. */
+.codiwc-pago,.codiwc-resumen,.codiwc-plan{
+	--cw-tinta:#15171a;--cw-papel:#fff;--cw-crema:#f6f3ec;--cw-linea:#e5e0d5;--cw-tenue:#5f636a;
+	--cw-acento:#0e7a55;--cw-acento-suave:#e2f1e9;--cw-ambar:#9a5c00;--cw-ambar-suave:#fbf0dc;
+	--cw-error:#b42318;--cw-error-suave:#fdecea;
+	--cw-curva:cubic-bezier(.2,.8,.2,1);--cw-rebote:cubic-bezier(.34,1.56,.64,1);
+	--cw-radio:20px;
+	color:var(--cw-tinta);font-family:inherit;box-sizing:border-box;
+}
+.codiwc-pago *,.codiwc-resumen *{box-sizing:border-box}
+
+/* Tarjeta */
+.codiwc-pago{
+	max-width:440px;margin:1.5rem auto;padding:24px 20px;display:flex;flex-direction:column;gap:20px;
+	background:var(--cw-papel);border:1px solid var(--cw-linea);border-radius:var(--cw-radio);
+	box-shadow:0 8px 24px rgba(21,23,26,.06);font-size:15px;line-height:1.45;text-align:left;
+	animation:codiwc-entra .32s var(--cw-curva) both;
+}
+.codiwc-pago p{margin:0}
+.codiwc-pago [hidden]{display:none!important}
+
+/* Encabezado: monto grande, es lo primero que se busca */
+.codiwc-encabezado{display:flex;flex-direction:column;gap:2px}
+.codiwc-ceja{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cw-tenue)}
+.codiwc-ceja span:not(:empty)::before{content:"· "}
+.codiwc-monto{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;min-height:44px}
+.codiwc-etapa{font-size:14px;font-weight:500;color:var(--cw-tenue)}
+.codiwc-etapa:empty{display:none}
+
+/* Esqueletos mientras carga */
+.codiwc-hueso{display:block;border-radius:8px;background:linear-gradient(90deg,var(--cw-crema) 0,var(--cw-linea) 50%,var(--cw-crema) 100%);background-size:200% 100%;animation:codiwc-brillo 1.2s linear infinite}
+.codiwc-hueso-monto{width:140px;height:40px;margin-top:4px}
+.codiwc-hueso-qr{width:220px;height:220px;border-radius:12px}
+
+/* Indicador de etapas */
+.codiwc-etapas{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.codiwc-etapas li{margin:0;padding:10px 0 0;position:relative;min-width:0}
+.codiwc-etapas li::before,.codiwc-etapas li::after{content:"";position:absolute;top:0;left:0;height:4px;border-radius:2px}
+.codiwc-etapas li::before{right:0;background:var(--cw-linea)}
+.codiwc-etapas li::after{width:0;background:var(--cw-acento);transition:width .5s var(--cw-curva)}
+.codiwc-etapas li.codiwc-pagada::after{width:100%}
+.codiwc-etapas li.codiwc-por_cobrar::before{background:var(--cw-tinta)}
+.codiwc-etapas b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codiwc-etapas small{display:block;font-size:12px;font-weight:500;color:var(--cw-tenue);font-variant-numeric:tabular-nums}
+.codiwc-etapas .codiwc-pagada small{color:var(--cw-acento)}
+.codiwc-etapas .codiwc-pendiente b{color:var(--cw-tenue)}
+
+/* Pestañas QR / celular */
+.codiwc-cobro{display:flex;flex-direction:column;gap:16px}
+.codiwc-pestanas{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--cw-crema)}
+.codiwc-pestana-fondo{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--cw-papel);box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .2s var(--cw-curva)}
+.codiwc-pago[data-vista="cel"] .codiwc-pestana-fondo{transform:translateX(100%)}
+.codiwc-pestanas button{position:relative;z-index:1;appearance:none;border:0;background:none;margin:0;padding:10px 6px;min-height:44px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--cw-tenue);cursor:pointer;line-height:1.2;box-shadow:none;text-transform:none;letter-spacing:0}
+.codiwc-pestanas button[aria-selected="true"]{color:var(--cw-tinta);font-weight:700}
+.codiwc-pestanas button:hover{color:var(--cw-tinta);background:none}
+
+.codiwc-panel{display:flex;flex-direction:column;gap:16px;animation:codiwc-aparece .24s var(--cw-curva) both}
+
+/* QR */
+.codiwc-marco{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;border-radius:16px;background:var(--cw-crema)}
+.codiwc-qr{position:relative;width:220px;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--cw-papel);overflow:hidden}
+.codiwc-qr img{display:block;width:100%;height:auto;animation:codiwc-aparece .24s var(--cw-curva) both}
+.codiwc-qr code{padding:12px;word-break:break-all;font-size:11px}
+.codiwc-pago[data-estado="esperando"] .codiwc-qr.codiwc-con-qr::after{
+	content:"";position:absolute;left:8px;right:8px;top:8px;height:2px;border-radius:2px;background:var(--cw-acento);opacity:.7;
+	box-shadow:0 0 12px var(--cw-acento);animation:codiwc-escaneo 2.4s ease-in-out infinite alternate;
+}
+.codiwc-qr .codiwc-enviado{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;text-align:center;font-size:14px;font-weight:600}
+.codiwc-vence{font-size:13px;font-weight:600;color:var(--cw-tenue);font-variant-numeric:tabular-nums}
+.codiwc-vence:empty{display:none}
+.codiwc-vence.codiwc-pronto{color:var(--cw-ambar)}
+
+/* Pasos */
+.codiwc-pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:cw}
+.codiwc-pasos li{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;counter-increment:cw}
+.codiwc-pasos li::before{content:counter(cw);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--cw-crema);font-size:12px;font-weight:700}
+
+/* Formulario celular */
+.codiwc-form{display:flex;flex-direction:column;gap:8px}
+.codiwc-form label{font-size:13px;font-weight:600}
+.codiwc-form input{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--cw-linea);border-radius:12px;background:var(--cw-papel);color:var(--cw-tinta);font:inherit;font-size:17px;font-weight:600;letter-spacing:.02em;transition:border-color .15s}
+.codiwc-form input:focus{outline:none;border-color:var(--cw-tinta);box-shadow:0 0 0 3px rgba(21,23,26,.08)}
+.codiwc-form input[aria-invalid="true"]{border-color:var(--cw-error)}
+.codiwc-ayuda{font-size:13px;color:var(--cw-tenue)}
+.codiwc-ayuda.codiwc-mal{color:var(--cw-error);font-weight:600}
+
+/* Botones */
+.codiwc-boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:4px 0 0;padding:12px 16px;border:0;border-radius:12px;background:var(--cw-tinta);color:var(--cw-papel)!important;font:inherit;font-size:15px;font-weight:700;text-decoration:none!important;cursor:pointer;transition:transform .12s var(--cw-curva),opacity .15s;text-transform:none;letter-spacing:0}
+.codiwc-boton:hover{opacity:.9;background:var(--cw-tinta)}
+.codiwc-boton:active{transform:scale(.98)}
+.codiwc-boton[disabled]{opacity:.55;cursor:progress}
+.codiwc-boton-suave{background:var(--cw-crema);color:var(--cw-tinta)!important}
+.codiwc-boton-suave:hover{background:var(--cw-linea)}
+.codiwc-pago button:focus-visible,.codiwc-pago a:focus-visible{outline:2px solid var(--cw-tinta);outline-offset:2px}
+
+/* Estado en vivo */
+.codiwc-estado{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--cw-ambar-suave);color:var(--cw-ambar);font-size:13px;font-weight:600}
+.codiwc-punto{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+.codiwc-pago[data-estado="esperando"] .codiwc-estado{background:var(--cw-acento-suave);color:var(--cw-acento)}
+.codiwc-pago[data-estado="esperando"] .codiwc-punto{animation:codiwc-late 1.6s ease-out infinite}
+.codiwc-pago[data-estado="error"] .codiwc-estado{background:var(--cw-error-suave);color:var(--cw-error)}
+.codiwc-pago[data-estado="pagado"] .codiwc-estado,.codiwc-pago[data-estado="liquidado"] .codiwc-estado{display:none}
+
+/* Error */
+.codiwc-aviso-error{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;background:var(--cw-error-suave);animation:codiwc-aparece .2s var(--cw-curva) both}
+.codiwc-aviso-error strong{color:var(--cw-error);font-size:14px}
+.codiwc-aviso-error p{font-size:13px}
+.codiwc-aviso-error .codiwc-boton{margin-top:8px;background:var(--cw-papel)}
+
+/* Pago recibido */
+.codiwc-listo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.codiwc-palomita{width:72px;height:72px;margin-bottom:4px;border-radius:50%;display:grid;place-items:center;background:var(--cw-acento);animation:codiwc-crece .42s var(--cw-rebote) both}
+.codiwc-palomita path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:codiwc-traza .36s .12s var(--cw-curva) forwards}
+.codiwc-listo-titulo{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--cw-tinta);outline:none}
+.codiwc-listo-texto{font-size:14px;color:var(--cw-tenue)}
+.codiwc-nota{width:100%;margin-top:8px;padding:14px;border-radius:12px;background:var(--cw-crema);text-align:left;font-size:13px}
+.codiwc-nota p{color:var(--cw-tenue);margin-top:2px}
+.codiwc-pago[data-estado="pagado"] .codiwc-encabezado,.codiwc-pago[data-estado="liquidado"] .codiwc-encabezado{display:none}
+.codiwc-listo .codiwc-etapas{width:100%;margin-top:12px;text-align:left}
+.codiwc-listo .codiwc-boton{margin-top:12px}
+
+/* Página de gracias: resumen de etapas */
+.codiwc-resumen{margin:1.5rem 0;padding:20px;border:1px solid var(--cw-linea);border-radius:var(--cw-radio);background:var(--cw-papel)}
+.codiwc-resumen h2{margin:0 0 12px;font-size:18px;font-weight:800}
+.codiwc-resumen ol{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.codiwc-resumen li{margin:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--cw-crema);font-size:14px}
+.codiwc-resumen li b{flex:1;font-weight:700}
+.codiwc-resumen li span{font-variant-numeric:tabular-nums;font-weight:600}
+.codiwc-resumen li em{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--cw-papel);color:var(--cw-tenue)}
+.codiwc-resumen li.codiwc-pagada em{background:var(--cw-acento-suave);color:var(--cw-acento)}
+.codiwc-resumen li.codiwc-por_cobrar em{background:var(--cw-ambar-suave);color:var(--cw-ambar)}
+.codiwc-resumen p{margin:0;font-size:14px;color:var(--cw-tenue)}
+
+/* Aviso en la ficha del producto */
+.codiwc-plan{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 1em;padding:10px 12px;border-radius:12px;background:var(--cw-crema);font-size:14px;line-height:1.3}
+.codiwc-plan strong{margin-right:2px}
+.codiwc-plan span{padding:3px 8px;border-radius:999px;background:var(--cw-papel);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+
+@keyframes codiwc-entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes codiwc-aparece{from{opacity:0;transform:scale(.96)}}
+@keyframes codiwc-brillo{to{background-position:-200% 0}}
+@keyframes codiwc-escaneo{to{top:calc(100% - 10px)}}
+@keyframes codiwc-late{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 8px transparent}}
+@keyframes codiwc-crece{from{opacity:0;transform:scale(.6)}}
+@keyframes codiwc-traza{to{stroke-dashoffset:0}}
+
+@media (max-width:380px){.codiwc-pago{padding:20px 16px}.codiwc-monto{font-size:34px}}
+@media (prefers-reduced-motion:reduce){
+	.codiwc-pago,.codiwc-pago *,.codiwc-pago *::before,.codiwc-pago *::after{animation:none!important;transition:none!important}
+	.codiwc-palomita path{stroke-dashoffset:0}
+	.codiwc-pago[data-estado="esperando"] .codiwc-qr.codiwc-con-qr::after{display:none}
+}
