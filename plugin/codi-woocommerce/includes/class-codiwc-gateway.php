@@ -208,6 +208,9 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			$estado = 'pagada' === $e['estado'] ? __( 'pagada', 'codiwc' ) : ( 'por_cobrar' === $e['estado'] ? __( 'por pagar', 'codiwc' ) : __( 'más adelante', 'codiwc' ) );
 			echo '<li>' . esc_html( $e['nombre'] . ' · $' . number_format( (float) $e['monto'], 2 ) . ' · ' . $estado ) . '</li>';
 		}
-		echo '</ol><p>' . esc_html__( 'Cuando toque la siguiente etapa te mandaremos un correo con el enlace para pagarla con CoDi.', 'codiwc' ) . '</p></section>';
+		$texto = ! empty( $pedido['liquidado'] )
+			? __( 'Ya pagaste todas las etapas. ¡Gracias!', 'codiwc' )
+			: __( 'Cuando toque la siguiente etapa te mandaremos un correo con el enlace para pagarla con CoDi.', 'codiwc' );
+		echo '</ol><p>' . esc_html( $texto ) . '</p></section>';
 	}
 }
