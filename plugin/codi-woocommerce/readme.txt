@@ -15,6 +15,8 @@ Cobra con CoDi, sin comisión, desde la app del banco de tu cliente. Y si vendes
 * Pago con QR CoDi en la compu o cobro directo al celular del cliente.
 * El pedido se marca pagado solo cuando pey confirma la transacción (el webhook es solo la señal).
 * **Cobro por etapas**: marca un producto como "Cobrar por etapas" con un plan como `Anticipo:30, Avance:40, Liquidación:30`.
+* **Evidencia del avance**: antes de cobrar una etapa dejas una nota y una foto; el cliente las ve en su página de pago y en el correo.
+* **Cobro por WhatsApp**: un botón en el pedido abre WhatsApp con el enlace de pago y el mensaje listos.
   El cliente paga el anticipo al comprar; tú habilitas la siguiente etapa desde el pedido y le llega un correo con su enlace para pagar.
 * Pagos que no cuadran (monto menor, otra moneda, etapa ya pagada) quedan anotados para devolverlos y no se aplican.
 * Compatible con HPOS y con el checkout de bloques.
