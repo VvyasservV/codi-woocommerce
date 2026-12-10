@@ -27,6 +27,10 @@ Cobra con CoDi, sin comisión, desde la app del banco de tu cliente. Y si vendes
 3. WooCommerce > Ajustes > Pagos > Paga con CoDi: pega la URL, tu API key de pey y guarda.
 4. En portal.pey.mx crea un webhook con la URL que aparece en los ajustes y pega su secreto `whsec_...`. Guarda otra vez.
 
+== Créditos ==
+
+Incluye QR Code Generator for JavaScript de Kazuhiko Arase (licencia MIT, `assets/qrcode.js`) para dibujar el QR cuando pey no manda imagen.
+
 == Changelog ==
 
 = 0.1.0 =

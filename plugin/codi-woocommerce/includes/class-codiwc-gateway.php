@@ -179,7 +179,8 @@ class Codiwc_Gateway extends WC_Payment_Gateway {
 			return;
 		}
 		wp_enqueue_style( 'codiwc', CODIWC_URL . 'assets/codiwc.css', array(), CODIWC_VERSION );
-		wp_enqueue_script( 'codiwc', CODIWC_URL . 'assets/pago.js', array(), CODIWC_VERSION, true );
+		wp_enqueue_script( 'codiwc-qrcode', CODIWC_URL . 'assets/qrcode.js', array(), '1.4.4', true );
+		wp_enqueue_script( 'codiwc', CODIWC_URL . 'assets/pago.js', array( 'codiwc-qrcode' ), CODIWC_VERSION, true );
 		wp_localize_script( 'codiwc', 'CodiWC', array(
 			'estadoUrl' => WC_AJAX::get_endpoint( 'codiwc_estado' ),
 			'pushUrl'   => WC_AJAX::get_endpoint( 'codiwc_push' ),
