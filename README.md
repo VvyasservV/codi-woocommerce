@@ -7,7 +7,7 @@ Plugin de WordPress que usa la API de [pey](https://docs.pey.mx). El cliente pag
 escaneando un QR o aceptando el cobro que le llega al celular. Proyecto para el WordPress Bounty de pey en el
 Hackatón México 2026.
 
-> 🎬 **Video demo (2:10):** _el enlace se agrega al subirlo_ · 📦 **[Descargar el plugin](https://github.com/VvyasservV/codi-woocommerce/releases/tag/v0.1.0)**
+> 🎬 **[Video demo (2:32)](https://youtu.be/d_dnXF8ctPo)** · 📦 **[Descargar el plugin](https://github.com/VvyasservV/codi-woocommerce/releases/latest)**
 
 ## Por qué
 
