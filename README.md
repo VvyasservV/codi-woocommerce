@@ -7,7 +7,7 @@ Plugin de WordPress que usa la API de [pey](https://docs.pey.mx). El cliente pag
 escaneando un QR o aceptando el cobro que le llega al celular. Proyecto para el WordPress Bounty de pey en el
 Hackatón México 2026.
 
-> 🎬 **Video demo (2:10):** _el enlace se agrega al subirlo_ · 📦 **[Descargar el plugin (v0.1.0)](https://github.com/VvyasservV/codi-woocommerce/releases/tag/v0.1.0)**
+> 🎬 **Video demo (2:10):** _el enlace se agrega al subirlo_ · 📦 **[Descargar el plugin](https://github.com/VvyasservV/codi-woocommerce/releases/tag/v0.1.0)**
 
 ## Por qué
 
@@ -28,6 +28,8 @@ banco, y cada pago se detectó en menos de un minuto.
 - **Cobro por etapas** configurable por producto (`Anticipo:30, Avance:40, Liquidación:30`). Un producto sin plan se cobra completo, como cualquier pasarela.
 - **Carrito mixto:** lo que no va por etapas (otros productos, envío) se cobra completo en el anticipo.
 - **Caja "Etapas de cobro"** en el pedido: total pagado, barra de progreso, botón para cobrar la siguiente etapa y enlace de pago para compartir.
+- **Evidencia del avance:** antes de cobrar una etapa, el negocio deja una nota y una foto del trabajo; el cliente las ve arriba del QR y en el correo, así sabe qué paga antes de pagarlo.
+- **Cobro por WhatsApp:** un botón en el pedido abre WhatsApp con el celular del cliente y el mensaje listo con la nota, el monto y el enlace de pago.
 - **Pagos que no cuadran** (monto menor, otra moneda, etapa ya pagada, mismo QR pagado dos veces) no se aplican: quedan anotados en el pedido para que el negocio los devuelva desde su banco.
 - Compatible con **HPOS** y con el **checkout de bloques**. PHP 7.4+, sin paso de compilación.
 - La API key de pey **no se guarda en WordPress**: va cifrada con KMS al backend en AWS.
