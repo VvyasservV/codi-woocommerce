@@ -19,6 +19,27 @@ revisar( '333.30' === $m[0]['monto'], 'reparte en centavos' );
 $mix = Codiwc_Etapas::repartir( '12500.00', '10000.00', Codiwc_Etapas::parsear( 'Anticipo:30, Avance:40, Liquidación:30' ) );
 revisar( array( '5500.00', '4000.00', '3000.00' ) === array_column( $mix, 'monto' ), 'en carrito mixto solo se reparte lo que va por etapas; lo demás va en el anticipo' );
 
+echo "\nEvidencia por etapa y WhatsApp\n";
+revisar( '525512345678' === Codiwc_Evidencia::telefono_whatsapp( '55 1234 5678' ), 'celular de 10 dígitos a formato wa.me' );
+revisar( '525512345678' === Codiwc_Evidencia::telefono_whatsapp( '+52 1 55 1234 5678' ), 'quita el 1 viejo de celulares con +52 1' );
+revisar( '525512345678' === Codiwc_Evidencia::telefono_whatsapp( '+52 (55) 1234-5678' ), 'acepta +52 con paréntesis y guiones' );
+revisar( '' === Codiwc_Evidencia::telefono_whatsapp( '1234' ), 'rechaza teléfonos que no son de México' );
+revisar( '' === Codiwc_Evidencia::url_whatsapp( '', 'hola' ), 'sin teléfono no hay botón de WhatsApp' );
+$msj = Codiwc_Evidencia::mensaje_whatsapp( 'Ana', 'Carpintería Nogal', '27', 'Avance', '4000', 'https://tienda.mx/pagar/27', 'La mesa ya está armada.' );
+revisar( false !== strpos( $msj, 'Avance: La mesa ya está armada.' ) && false !== strpos( $msj, '$4,000.00' ) && false !== strpos( $msj, 'https://tienda.mx/pagar/27' ), 'el mensaje trae la nota, el monto y el enlace' );
+$wa = Codiwc_Evidencia::url_whatsapp( '5512345678', "a b\nc&d" );
+revisar( 'https://wa.me/525512345678?text=a%20b%0Ac%26d' === $wa, 'codifica el mensaje para wa.me' );
+revisar( 'Hola' === Codiwc_Evidencia::limpiar_nota( "  <b>Hola</b>  " ), 'la nota queda como texto plano' );
+revisar( 280 === mb_strlen( Codiwc_Evidencia::limpiar_nota( str_repeat( 'á', 400 ) ) ), 'la nota se corta a 280 caracteres' );
+$ev = new WC_Order( 1 );
+revisar( false === Codiwc_Evidencia::guardar( $ev, 2, '  ', 0 ), 'sin nota ni foto no guarda nada' );
+Codiwc_Evidencia::guardar( $ev, 2, 'Ya está armada', 15 );
+$e2 = Codiwc_Evidencia::de_etapa( $ev, 2 );
+revisar( 'Ya está armada' === $e2['nota'] && 15 === $e2['foto'] && null === Codiwc_Evidencia::de_etapa( $ev, 3 ), 'guarda la evidencia por etapa' );
+$pend = array( 'etapas' => array( array( 'orden' => 1, 'estado' => 'pagada' ), array( 'orden' => 2, 'estado' => 'por_cobrar' ), array( 'orden' => 3, 'estado' => 'pendiente' ) ) );
+$actual = Codiwc_Evidencia::etapa_por_cobrar( $pend );
+revisar( 2 === $actual['orden'] && null === Codiwc_Evidencia::etapa_por_cobrar( array() ), 'encuentra la etapa por cobrar' );
+
 $url = getenv( 'CODIWC_BACKEND' ) ?: 'http://127.0.0.1:8787';
 $sano = @file_get_contents( $url . '/v1/salud' );
 if ( ! $sano ) {
