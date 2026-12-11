@@ -41,6 +41,19 @@ banco, y cada pago se detectó en menos de un minuto.
 
 Para cobrar por etapas: en el producto marca **Cobrar por etapas** y escribe el plan.
 
+## Compatibilidad probada
+
+| Componente | Versión |
+|---|---|
+| WordPress | 7.2 |
+| WooCommerce | 11.3.1 (HPOS activado) |
+| PHP | 8.3 (el código no usa nada posterior a 7.4) |
+| Checkout | de bloques y clásico |
+
+Se probó instalando el `.zip` del release en un WordPress recién creado, con `WP_DEBUG` activado: el plugin
+se instala y activa sin avisos ni errores, aparece en *Pagos*, sus ajustes abren y CoDi sale como opción en
+los dos tipos de checkout. Los cobros reales se probaron en la tienda demo contra el backend en AWS.
+
 ## Tienda demo
 
 [`demo/`](demo/) trae el tema de **Carpintería Nogal**, una tienda ficticia con una mesa de nogal que se
