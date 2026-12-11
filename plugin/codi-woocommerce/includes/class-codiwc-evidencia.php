@@ -16,7 +16,7 @@ class Codiwc_Evidencia {
 
 	/** Limpia la nota: texto plano, una sola línea por párrafo y máximo 280 caracteres. */
 	public static function limpiar_nota( $nota ) {
-		$nota = trim( preg_replace( "/[ \t]+/", ' ', strip_tags( (string) $nota ) ) );
+		$nota = trim( preg_replace( "/[ \t]+/", ' ', ( function_exists( 'wp_strip_all_tags' ) ? wp_strip_all_tags( (string) $nota ) : strip_tags( (string) $nota ) ) ) );
 		$nota = preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', $nota ) );
 		if ( function_exists( 'mb_substr' ) ) {
 			return mb_substr( $nota, 0, self::MAX_NOTA );
@@ -82,12 +82,14 @@ class Codiwc_Evidencia {
 
 	/** Mensaje listo para mandar por WhatsApp con el enlace de pago. */
 	public static function mensaje_whatsapp( $nombre, $tienda, $pedido, $etapa, $monto, $enlace, $nota = '' ) {
+		/* translators: %s: nombre del cliente */
 		$saludo = '' !== trim( (string) $nombre ) ? sprintf( __( 'Hola %s', 'codiwc' ), trim( $nombre ) ) : __( 'Hola', 'codiwc' );
 		$lineas = array(
 			/* translators: 1: saludo, 2: tienda, 3: pedido */
 			sprintf( __( '%1$s, te escribimos de %2$s sobre tu pedido #%3$s.', 'codiwc' ), $saludo, $tienda, $pedido ),
 		);
 		if ( '' !== $nota ) {
+			/* translators: %s: nota del avance */
 			$lineas[] = sprintf( __( 'Avance: %s', 'codiwc' ), $nota );
 		}
 		/* translators: 1: etapa, 2: monto */
