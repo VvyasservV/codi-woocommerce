@@ -165,7 +165,9 @@ class Codiwc_Admin {
 				$order->add_order_note( sprintf( __( 'CoDi: se habilitó el cobro de %s, pero no se pudo enviar el correo. Comparte el enlace de pago con el cliente.', 'codiwc' ), $etapa['nombre'] ) );
 			}
 		} catch ( Exception $e ) {
-			$aviso = rawurlencode( $e->getMessage() );
+			// El mensaje no viaja en la URL: así nadie puede mandarle al admin un enlace con un aviso inventado.
+			set_transient( 'codiwc_aviso_' . get_current_user_id(), $e->getMessage(), 5 * MINUTE_IN_SECONDS );
+			$aviso = 'error';
 		}
 		wp_safe_redirect( add_query_arg( 'codiwc_aviso', $aviso, $order->get_edit_order_url() ) );
 		exit;
@@ -264,8 +266,13 @@ class Codiwc_Admin {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'CoDi: etapa habilitada y correo enviado al cliente.', 'codiwc' ) . '</p></div>';
 		} elseif ( 'sin_correo' === $aviso ) {
 			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'CoDi: etapa habilitada, pero no se pudo enviar el correo. Copia el enlace de pago de la caja "Etapas de cobro" y mándaselo al cliente.', 'codiwc' ) . '</p></div>';
-		} else {
-			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( 'CoDi: ' . $aviso ) . '</p></div>';
+		} elseif ( 'error' === $aviso ) {
+			$clave   = 'codiwc_aviso_' . get_current_user_id();
+			$mensaje = get_transient( $clave );
+			delete_transient( $clave );
+			if ( $mensaje ) {
+				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( 'CoDi: ' . $mensaje ) . '</p></div>';
+			}
 		}
 	}
 }
