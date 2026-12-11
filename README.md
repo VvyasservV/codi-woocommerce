@@ -61,6 +61,12 @@ los dos tipos de checkout. Los cobros reales se probaron en la tienda demo contr
 [`demo/`](demo/) trae el tema de **Carpintería Nogal**, una tienda ficticia con una mesa de nogal que se
 paga en tres etapas. Es la tienda del video; el plugin no depende de ella.
 
+## Modelo de uso con pey
+
+Cada comercio usa **su propia API key de pey**. El plugin la manda cifrada a su backend en AWS, que solo crea
+los cobros y confirma los pagos; el dinero va directo de la cuenta del cliente a la del comercio y nunca pasa
+por este proyecto. pey confirmó por escrito que este esquema está dentro del modelo permitido por sus términos.
+
 ## Limitaciones conocidas
 
 - Cada etapa después de la primera la habilita el negocio a mano. No hay cargos automáticos ni suscripciones.
