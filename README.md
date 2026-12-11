@@ -1,14 +1,65 @@
 # Paga con CoDi para WooCommerce
 
-Plugin de WordPress para cobrar pedidos de WooCommerce con **CoDi** (sin comisión) usando la API de
-[pey](https://docs.pey.mx), con **cobro por etapas**: anticipo, avance y liquidación.
+**Cobra pedidos completos con CoDi, o divídelos en etapas: el cliente paga el anticipo en el checkout y tú
+le cobras el avance y la liquidación conforme avanza el trabajo, sin salir de WooCommerce.**
 
-Proyecto para el WordPress Bounty de pey en el Hackatón México 2026.
+Plugin de WordPress que usa la API de [pey](https://docs.pey.mx). El cliente paga desde la app de su banco,
+escaneando un QR o aceptando el cobro que le llega al celular. Proyecto para el WordPress Bounty de pey en el
+Hackatón México 2026.
 
-**Componentes previos:** la lógica de cobro con pey (cliente de la API, verificación de webhooks,
-confirmación con `GET /transaction` e idempotencia) se adaptó de
-[Trama](https://github.com/VvyasservV/Trama), otro proyecto del mismo autor. Aquí se reescribió sin
-dependencias para Lambda y DynamoDB; este repo no depende de Trama para funcionar.
+> 🎬 **Video demo (2:10):** _el enlace se agrega al subirlo_ · 📦 **[Descargar el plugin (v0.1.0)](https://github.com/VvyasservV/codi-woocommerce/releases/tag/v0.1.0)**
+
+## Por qué
+
+Muchos pedidos no se entregan el mismo día: una mesa se fabrica en semanas, un evento se aparta meses
+antes, una obra avanza por fases. Hoy esos avances se cobran persiguiendo transferencias por WhatsApp y
+revisando capturas de pantalla. Este plugin lo resuelve dentro de la tienda:
+
+1. El cliente compra y paga el **anticipo** con CoDi en el checkout.
+2. Cuando el trabajo avanza, el negocio da clic en **Cobrar Avance** en el pedido y al cliente le llega su enlace.
+3. Cada pago se confirma con pey y se aplica una sola vez. Al pagar la última etapa el pedido pasa a *Procesando*.
+
+Se probó con **dinero real**: un pedido de la tienda demo pagó sus tres etapas con CoDi desde la app del
+banco, y cada pago se detectó en menos de un minuto.
+
+## Qué hace
+
+- **Pago con CoDi** por QR (en la compu) o cobro directo al celular del cliente, con el QR que se renueva solo al vencer.
+- **Cobro por etapas** configurable por producto (`Anticipo:30, Avance:40, Liquidación:30`). Un producto sin plan se cobra completo, como cualquier pasarela.
+- **Carrito mixto:** lo que no va por etapas (otros productos, envío) se cobra completo en el anticipo.
+- **Caja "Etapas de cobro"** en el pedido: total pagado, barra de progreso, botón para cobrar la siguiente etapa y enlace de pago para compartir.
+- **Pagos que no cuadran** (monto menor, otra moneda, etapa ya pagada, mismo QR pagado dos veces) no se aplican: quedan anotados en el pedido para que el negocio los devuelva desde su banco.
+- Compatible con **HPOS** y con el **checkout de bloques**. PHP 7.4+, sin paso de compilación.
+- La API key de pey **no se guarda en WordPress**: va cifrada con KMS al backend en AWS.
+
+## Instalación
+
+1. **Backend:** `cd backend && cdk deploy` en tu cuenta de AWS (detalle en [Desplegar](#desplegar)). Copia la salida `UrlApi`.
+2. **Plugin:** en WordPress ve a *Plugins > Añadir nuevo > Subir* y elige `codi-woocommerce.zip` del [release](https://github.com/VvyasservV/codi-woocommerce/releases/latest). La moneda de la tienda debe ser MXN.
+3. **Ajustes:** *WooCommerce > Ajustes > Pagos > Paga con CoDi*: pega la URL del backend y tu API key de pey, y guarda.
+4. **Webhook:** en portal.pey.mx crea un webhook con la URL que aparece en los ajustes, pega su secreto `whsec_...` y guarda otra vez.
+
+Para cobrar por etapas: en el producto marca **Cobrar por etapas** y escribe el plan.
+
+## Tienda demo
+
+[`demo/`](demo/) trae el tema de **Carpintería Nogal**, una tienda ficticia con una mesa de nogal que se
+paga en tres etapas. Es la tienda del video; el plugin no depende de ella.
+
+## Limitaciones conocidas
+
+- Cada etapa después de la primera la habilita el negocio a mano. No hay cargos automáticos ni suscripciones.
+- Las devoluciones se hacen desde la cuenta bancaria del negocio: una transferencia CoDi liquidada no se puede revertir desde pey.
+- CoDi no cobra comisión porcentual por la transferencia; el uso de la API está sujeto a las condiciones vigentes de pey y de cada banco.
+- Solo pesos mexicanos (MXN).
+
+## Origen del código
+
+La lógica de cobro con pey (cliente de la API, verificación de webhooks, confirmación con
+`GET /transaction` e idempotencia) se adaptó de [Trama](https://github.com/VvyasservV/Trama), otro
+proyecto del mismo autor: una app web independiente de gestión de pedidos por encargo. Aquí se reescribió
+sin dependencias para Lambda y DynamoDB y se integró al sistema de pagos de WooCommerce. Este repo no
+depende de Trama: tiene su propio backend, infraestructura e instalación.
 
 ## Arquitectura
 
@@ -97,3 +148,8 @@ python -m pytest -q                    # reglas, firma, Lambdas y plantilla de C
 python dev/servidor_local.py &         # backend local con DynamoDB y pey simulados
 php ../plugin/tests/run.php            # plugin contra el backend local
 ```
+
+## Licencia
+
+GPLv2 o posterior, igual que WordPress. Incluye QR Code Generator for JavaScript de Kazuhiko Arase (MIT).
+El tema demo incluye Motion (MIT) y las fuentes Fraunces y Figtree (OFL).
