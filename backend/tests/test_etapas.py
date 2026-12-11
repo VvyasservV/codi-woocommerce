@@ -88,6 +88,22 @@ def test_webhook_duplicado_y_transaccion_repetida(servicio, tienda, pey):
     assert servicio.consultar_pedido(tienda, "103")["pagado"] == "100.00"
 
 
+def test_mismo_qr_pagado_dos_veces_solo_liquida_una_vez(servicio, tienda, pey):
+    """Un QR de CoDi acepta varios pagos mientras no vence; cada uno trae otro transactionId."""
+    servicio.crear_pedido(tienda, "112", "12000", ETAPAS)
+    c = servicio.d.cobro(servicio.crear_cobro(tienda, "112")["id"])
+    assert servicio.procesar_webhook(tienda, "p1", pey.pagar(c["pey_id"])) == "pagado"
+    assert servicio.procesar_webhook(tienda, "p2", pey.pagar(c["pey_id"])) == "para devolver"
+    p = servicio.consultar_pedido(tienda, "112")
+    assert p["pagado"] == "3600.00"
+    assert [e["estado"] for e in p["etapas"]] == ["pagada", "pendiente", "pendiente"]
+    assert p["por_devolver"][0]["monto"] == "3600.00"
+    assert "ya estaba pagada" in p["por_devolver"][0]["motivo"]
+    # El barrido no vuelve a aplicar nada de un cobro ya cerrado
+    servicio.barrido()
+    assert servicio.consultar_pedido(tienda, "112")["pagado"] == "3600.00"
+
+
 def test_pago_incompleto_queda_para_devolver(servicio, tienda, pey):
     servicio.crear_pedido(tienda, "104", "100", [])
     c = servicio.d.cobro(servicio.crear_cobro(tienda, "104")["id"])
