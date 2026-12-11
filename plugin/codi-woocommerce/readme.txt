@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 
 Cobra con CoDi, sin comisión, desde la app del banco de tu cliente. Y si vendes cosas a la medida, cobra por etapas: anticipo, avance y liquidación.
@@ -34,6 +34,10 @@ Cobra con CoDi, sin comisión, desde la app del banco de tu cliente. Y si vendes
 Incluye QR Code Generator for JavaScript de Kazuhiko Arase (licencia MIT, `assets/qrcode.js`) para dibujar el QR cuando pey no manda imagen.
 
 == Changelog ==
+
+= 0.2.0 =
+* Evidencia del avance: antes de cobrar una etapa, el negocio deja una nota y una foto que el cliente ve en su página de pago y en el correo.
+* Botón para mandar el cobro por WhatsApp con el enlace y el mensaje listos.
 
 = 0.1.0 =
 * Primera versión: pago con CoDi (QR y push) y cobro por etapas.
