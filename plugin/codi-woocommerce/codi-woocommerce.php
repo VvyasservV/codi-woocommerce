@@ -3,7 +3,7 @@
  * Plugin Name:       Paga con CoDi para WooCommerce
  * Plugin URI:        https://github.com/VvyasservV/codi-woocommerce
  * Description:       Cobra tus pedidos de WooCommerce con CoDi (sin comisión) usando la API de pey. Incluye cobro por etapas: anticipo, avance y liquidación.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Author:            Yasser Cruz Miranda
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CODIWC_VERSION', '0.1.0' );
+define( 'CODIWC_VERSION', '0.2.0' );
 define( 'CODIWC_FILE', __FILE__ );
 define( 'CODIWC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODIWC_URL', plugin_dir_url( __FILE__ ) );
