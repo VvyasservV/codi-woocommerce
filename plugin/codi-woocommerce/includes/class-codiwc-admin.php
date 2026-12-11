@@ -103,7 +103,8 @@ class Codiwc_Admin {
 				Codiwc_Evidencia::mensaje_whatsapp( $order->get_billing_first_name(), get_bloginfo( 'name' ), $order->get_order_number(), $actual['nombre'], $actual['monto'], $enlace, $ev ? $ev['nota'] : '' )
 			) : '';
 			if ( $wa ) {
-				echo '<p><a class="button codiwc-caja-boton codiwc-caja-wa" href="' . esc_url( $wa ) . '" target="_blank" rel="noopener">' . esc_html__( 'Enviar cobro por WhatsApp', 'codiwc' ) . '</a></p>';
+				// esc_url quitaría los saltos de línea (%0A) del mensaje; la URL ya va armada y codificada.
+				echo '<p><a class="button codiwc-caja-boton codiwc-caja-wa" href="' . esc_attr( $wa ) . '" target="_blank" rel="noopener">' . esc_html__( 'Enviar cobro por WhatsApp', 'codiwc' ) . '</a></p>';
 			}
 			if ( $ev ) {
 				self::pintar_evidencia( $ev );
@@ -225,8 +226,13 @@ class Codiwc_Admin {
 		cobrar.setAttribute( 'aria-disabled', 'true' );
 		window.location.href = url.toString();
 	} );
-	if ( ! window.wp || ! wp.media ) { elegir.hidden = true; return; }
+	// wp.media se carga en el pie de la página, después de esta caja: esperamos a que esté.
+	elegir.hidden = true;
+	window.addEventListener( 'load', function () {
+		if ( window.wp && wp.media ) { elegir.hidden = false; }
+	} );
 	elegir.addEventListener( 'click', function () {
+		if ( ! window.wp || ! wp.media ) { return; }
 		if ( ! marco ) {
 			marco = wp.media( { title: elegir.textContent, library: { type: 'image' }, multiple: false } );
 			marco.on( 'select', function () {
