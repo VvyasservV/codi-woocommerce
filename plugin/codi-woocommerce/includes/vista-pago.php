@@ -5,6 +5,8 @@
  * preparando, esperando, pagado, liquidado, error.
  */
 defined( 'ABSPATH' ) || exit;
+$codiwc_actual = Codiwc_Evidencia::etapa_por_cobrar( $order->get_meta( '_codiwc_estado' ) );
+$codiwc_ev     = $codiwc_actual ? Codiwc_Evidencia::de_etapa( $order, $codiwc_actual['orden'] ) : null;
 ?>
 <section id="codiwc-pago" class="codiwc-pago" data-estado="preparando">
 	<header class="codiwc-encabezado">
@@ -18,6 +20,28 @@ defined( 'ABSPATH' ) || exit;
 		<p class="codiwc-monto" data-codiwc="monto"><span class="codiwc-hueso codiwc-hueso-monto"></span></p>
 		<p class="codiwc-etapa" data-codiwc="etapa"></p>
 	</header>
+
+	<?php if ( $codiwc_ev ) : ?>
+	<figure class="codiwc-evidencia">
+		<?php if ( $codiwc_ev['foto'] ) : ?>
+			<?php echo wp_get_attachment_image( $codiwc_ev['foto'], 'medium_large', false, array( 'class' => 'codiwc-evidencia-foto', 'alt' => esc_attr__( 'Foto del avance de tu pedido', 'codiwc' ), 'loading' => 'eager' ) ); ?>
+		<?php endif; ?>
+		<figcaption>
+			<strong>
+				<?php
+				/* translators: %s: nombre de la etapa */
+				echo esc_html( sprintf( __( 'Así va tu pedido antes de pagar %s', 'codiwc' ), $codiwc_actual['nombre'] ) );
+				?>
+			</strong>
+			<?php if ( '' !== $codiwc_ev['nota'] ) : ?>
+				<span><?php echo nl2br( esc_html( $codiwc_ev['nota'] ) ); ?></span>
+			<?php endif; ?>
+			<time datetime="<?php echo esc_attr( gmdate( 'c', (int) $codiwc_ev['fecha'] ) ); ?>">
+				<?php echo esc_html( wp_date( get_option( 'date_format' ), (int) $codiwc_ev['fecha'] ) ); ?>
+			</time>
+		</figcaption>
+	</figure>
+	<?php endif; ?>
 
 	<ol class="codiwc-etapas" data-codiwc="etapas" aria-label="<?php esc_attr_e( 'Etapas de pago', 'codiwc' ); ?>" hidden></ol>
 
